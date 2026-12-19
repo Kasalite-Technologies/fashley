@@ -15,6 +15,7 @@ export default defineConfig({
     entrypoint: "./src/server.ts",
     domains: ["fashley.app", "www.fashley.app"],
     workersDev: true,
+    previewUrls: true,
     env: {
       DB: bindings.d1({
         id: "70249e86-5820-4270-8fe1-27b91983185a",
