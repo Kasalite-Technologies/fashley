@@ -35,11 +35,6 @@ export default defineConfig({
         storeId: "f1a49cc62eaa46cfa793e4de4ed2ec87",
         secretName: "OPENROUTER_API_KEY",
       }),
-      // Paystack checkout and webhook verification (Pro and credit packs).
-      PAYSTACK_SECRET_KEY: bindings.secretsStoreSecret({
-        storeId: "f1a49cc62eaa46cfa793e4de4ed2ec87",
-        secretName: "PAYSTACK_SECRET_KEY",
-      }),
       // Companion Workflow Worker (workers/tailor-workflow) must be deployed
       // before dispatch succeeds; until then job creation fails closed.
       TAILOR_WORKFLOW: bindings.workflow({

@@ -36,11 +36,6 @@
       "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
       "secret_name": "OPENROUTER_API_KEY",
     },
-    {
-      "binding": "PAYSTACK_SECRET_KEY",
-      "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
-      "secret_name": "PAYSTACK_SECRET_KEY",
-    },
   ],
   "workflows": [
     {
