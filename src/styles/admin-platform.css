@@ -62,7 +62,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.admin-num {
+.admin-num,
+.admin-table th.admin-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -74,6 +75,7 @@
 }
 .admin-form-row .admin-field {
   flex: 1 1 150px;
+  max-width: 280px;
 }
 .admin-h2 {
   font-size: 15px;

@@ -169,6 +169,7 @@ function PlatformOverview() {
               title="Estimated spend per day"
               data={overview.data.daily}
               dataKey="costUsd"
+              decimals
               format={(n) => fmtUsd(n)}
             />
           </div>

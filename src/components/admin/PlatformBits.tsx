@@ -31,11 +31,13 @@ export function DailyBars<T extends { date: string }>({
   data,
   dataKey,
   format = fmtInt,
+  decimals = false,
 }: {
   title: string;
   data: T[];
   dataKey: keyof T & string;
   format?: (n: number) => string;
+  decimals?: boolean;
 }) {
   const total = data.reduce((sum, d) => sum + Number(d[dataKey] ?? 0), 0);
   return (
@@ -63,7 +65,7 @@ export function DailyBars<T extends { date: string }>({
             <YAxis
               tickLine={false}
               axisLine={false}
-              allowDecimals={false}
+              allowDecimals={decimals}
               width={44}
               tick={{ fontSize: 11, fill: "var(--ad-faint)" }}
               tickFormatter={(n: number) => format(n)}
