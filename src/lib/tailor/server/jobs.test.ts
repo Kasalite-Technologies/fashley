@@ -485,7 +485,7 @@ describe("runJob", () => {
     expect(serialized).not.toContain("test-secret-key");
   });
 
-  it("completes generate_concept and stores up to four concept assets", async () => {
+  it("completes generate_concept and stores up to two concept assets (free tier)", async () => {
     const db = await makeDb();
     const ctx = await seedProject(db);
     const media = new InMemoryMediaStore();
@@ -495,7 +495,7 @@ describe("runJob", () => {
         expect((input as { prompt: string }).prompt).toContain("tpl_test");
         return {
           providerRequestId: "gen_1",
-          modelId: "google/gemini-nano-banana-3",
+          modelId: "meta/muse-image-2",
           imageBase64: PNG_B64,
         };
       },
@@ -517,11 +517,11 @@ describe("runJob", () => {
     expect(done.state).toBe("completed");
     expect(done.result?.type).toBe("generate_concept");
     if (done.result?.type === "generate_concept") {
-      expect(done.result.modelId).toBe("google/gemini-nano-banana-3");
+      expect(done.result.modelId).toBe("meta/muse-image-2");
       expect(done.result.providerRequestId).toBe("gen_1");
-      expect(done.result.assets).toHaveLength(4);
+      expect(done.result.assets).toHaveLength(2);
       expect(done.result.asset.id).toBe(done.result.assets[0]?.id);
-      expect(new Set(done.result.assets.map((a) => a.id)).size).toBe(4);
+      expect(new Set(done.result.assets.map((a) => a.id)).size).toBe(2);
       for (const preview of done.result.assets) {
         const asset = await db
           .prepare("SELECT * FROM assets WHERE id = ?")

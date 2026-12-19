@@ -126,7 +126,7 @@ function Studio({ kind }: { kind: DesignKind }) {
   const [occasion, setOccasion] = useState(OCCASIONS[0] ?? "Everyday");
   const [hardware, setHardware] = useState("Gold");
   const [notes, setNotes] = useState("");
-  const [count, setCount] = useState(3);
+  const [count, setCount] = useState(2);
   const [results, setResults] = useState<GeneratedImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
@@ -472,7 +472,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                 How many designs
               </p>
               <div className="chip-group" role="group" aria-labelledby="studio-count">
-                {[2, 3, 4].map((n) => (
+                {[1, 2].map((n) => (
                   <button
                     key={n}
                     type="button"
@@ -480,7 +480,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                     onClick={() => setCount(n)}
                     aria-pressed={count === n}
                   >
-                    {n} designs
+                    {n === 1 ? "1 design" : `${n} designs`}
                   </button>
                 ))}
               </div>

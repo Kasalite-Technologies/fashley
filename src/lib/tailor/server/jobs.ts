@@ -30,7 +30,7 @@ import {
   type MetaGenerateResult,
   type MetaSegmentResult,
 } from "./meta";
-import { IMAGE_MODEL, IMAGE_PROMPT_VERSION } from "./openrouter";
+import { IMAGE_MODEL, IMAGE_PROMPT_VERSION, MAX_DESIGNS_PER_GENERATION } from "./openrouter";
 import { jobResultSchema, type Asset, type Job, type JobResult } from "../contracts";
 
 export const CONCEPT_STYLE_DIRECTIONS = [
@@ -735,7 +735,9 @@ export async function runJob(
       const assets: Asset[] = [];
       const warnings: string[] = [];
       let providerRequestId: string | null = null;
-      for (const [index, direction] of CONCEPT_STYLE_DIRECTIONS.entries()) {
+      // Free tier: at most two style directions per generation.
+      const directions = CONCEPT_STYLE_DIRECTIONS.slice(0, MAX_DESIGNS_PER_GENERATION.free);
+      for (const [index, direction] of directions.entries()) {
         try {
           const generated = await step(
             `generate_concept_${index + 1}`,
@@ -744,7 +746,7 @@ export async function runJob(
             async () => {
               const r = asGenerateResult(
                 await meta.generateConcept({
-                  prompt: `${prompt} Style variation ${index + 1} of ${CONCEPT_STYLE_DIRECTIONS.length}: ${direction}. Keep the same reference fabric print.`,
+                  prompt: `${prompt} Style variation ${index + 1} of ${directions.length}: ${direction}. Keep the same reference fabric print.`,
                   ...(imageDataUrl ? { imageDataUrl } : {}),
                 }),
               );
@@ -783,7 +785,7 @@ export async function runJob(
           await setStage("generating");
         } catch {
           warnings.push(
-            `Style preview ${index + 1} of ${CONCEPT_STYLE_DIRECTIONS.length} could not be generated.`,
+            `Style preview ${index + 1} of ${directions.length} could not be generated.`,
           );
         }
       }

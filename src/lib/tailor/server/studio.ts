@@ -3,13 +3,13 @@ import { err, errorEnvelope, newId, newRequestId, notFound } from "./errors";
 import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
-import { IMAGE_MODEL } from "./openrouter";
+import { IMAGE_MODEL, MAX_DESIGNS_PER_GENERATION, type ImageTier } from "./openrouter";
 import { sniffMime } from "./media";
 import { buildDesignPrompt } from "@/lib/design-prompt.server";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
 
 /**
- * Design studio on the Cloudflare stack: Clerk-verified owner, Meta
+ * Design studio on the Cloudflare stack: Clerk-verified owner, OpenRouter
  * generation, private R2 image storage, D1 metadata. No coins, no legacy
  * accounts. Provider failures fail closed as PROVIDER_UNAVAILABLE.
  */
@@ -32,7 +32,7 @@ const generateSchema = z.object({
     .max(MAX_IMAGE_DATA_URL_CHARS)
     .regex(/^data:image\/(jpeg|png|webp);base64,/),
   preferences: preferencesSchema,
-  count: z.number().int().min(1).max(4),
+  count: z.number().int().min(1).max(MAX_DESIGNS_PER_GENERATION.pro),
 });
 
 const saveSchema = z.object({
@@ -136,6 +136,13 @@ export function createStudioHandlers() {
         const meta = deps.meta;
         const req = await body(request, generateSchema);
         const preferences = validatePreferences(req.preferences);
+        // Every account is free until the Pro plan launches; Pro will resolve here.
+        const tier: ImageTier = "free";
+        if (req.count > MAX_DESIGNS_PER_GENERATION[tier])
+          throw err(
+            "INVALID_INPUT",
+            `Free accounts can generate up to ${MAX_DESIGNS_PER_GENERATION.free} designs at a time.`,
+          );
         // Stream NDJSON: one line per finished design, then a done line.
         // The client renders each preview as it lands instead of waiting
         // for the slowest image in the batch.
@@ -152,6 +159,7 @@ export function createStudioHandlers() {
                   .generateConcept({
                     prompt: buildDesignPrompt({ ...preferences, variant: i }),
                     imageDataUrl: req.imageDataUrl,
+                    tier,
                   })
                   .then(asGenerateResult)
                   .then((result) => {

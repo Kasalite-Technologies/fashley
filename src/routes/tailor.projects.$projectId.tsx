@@ -884,7 +884,7 @@ export function WorkspacePage() {
               version.
             </p>
             <p className="text-sm text-muted-foreground">
-              You get up to four previews of your outfit in different styles, all in your fabric.
+              You get up to two previews of your outfit in different styles, all in your fabric.
               Pick the one you like. Locking saves this exact version, and you can still make a new
               version later.
             </p>
