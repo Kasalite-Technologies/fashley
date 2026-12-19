@@ -47,7 +47,7 @@ async function authHeaders(): Promise<Record<string, string>> {
   }
 }
 
-async function call<T>(
+export async function call<T>(
   path: string,
   init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<T> {

@@ -4,6 +4,13 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { eventsApi } from "@/lib/events/client/api";
 import "@/styles/admin.css";
+import "@/styles/admin-platform.css";
+
+const PLATFORM_NAV = [
+  { to: "/admin", label: "Overview", exact: true },
+  { to: "/admin/users", label: "Users & plans", exact: false },
+  { to: "/admin/pricing", label: "Pricing & generation", exact: false },
+] as const;
 
 const NAV = [
   { to: "/admin/events", label: "Events", exact: false },
@@ -28,6 +35,13 @@ export function AdminFrame({
     queryFn: () => eventsApi.adminCounts(),
     retry: false,
   });
+  // Same key as AdminGuard, so this reads the session it already fetched.
+  const session = useQuery({
+    queryKey: ["admin-session", 0],
+    queryFn: () => eventsApi.adminSession(),
+    retry: false,
+  });
+  const isPlatformAdmin = session.data?.role === "platform_admin";
 
   return (
     <div className="admin-root">
@@ -42,7 +56,25 @@ export function AdminFrame({
           Fashley Admin
         </Link>
         <nav className="admin-nav" aria-label="Admin sections">
-          <p className="admin-nav-section">Workspace</p>
+          {isPlatformAdmin ? (
+            <>
+              <p className="admin-nav-section">Platform</p>
+              {PLATFORM_NAV.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  data-active={
+                    item.exact
+                      ? pathname === item.to || pathname === `${item.to}/`
+                      : pathname === item.to || pathname.startsWith(`${item.to}/`)
+                  }
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </>
+          ) : null}
+          <p className="admin-nav-section">Events</p>
           {NAV.map((item) => (
             <Link
               key={item.to}

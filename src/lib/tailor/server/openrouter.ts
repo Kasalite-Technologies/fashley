@@ -13,16 +13,50 @@ import { diagnosticFromErrorBody, type MetaGenerateResult } from "./meta";
  * on the Meta adapter.
  */
 export type ImageTier = "free" | "pro";
+
+/**
+ * Image models an admin may assign to a tier. Each has a measured cost per
+ * 1K design (USD, with a fabric reference image) and the OpenRouter API it
+ * is served from. Anything outside this list is rejected.
+ */
+export const IMAGE_MODEL_CATALOGUE = {
+  "meta/muse-image-2": { label: "Muse Image 2 (Meta)", costPerDesignUsd: 0.01, api: "images" },
+  "black-forest-labs/flux-3-image-klein": {
+    label: "FLUX 3 Klein",
+    costPerDesignUsd: 0.009,
+    api: "images",
+  },
+  "bytedance-seed/seedream-5-0-flash": {
+    label: "Seedream 5.0 Flash",
+    costPerDesignUsd: 0.018,
+    api: "images",
+  },
+  "google/gemini-3.1-flash-lite-image": {
+    label: "Nano Banana 2 Lite",
+    costPerDesignUsd: 0.034,
+    api: "chat",
+  },
+  "google/gemini-nano-banana-3": { label: "Nano Banana 3", costPerDesignUsd: 0.039, api: "chat" },
+} as const satisfies Record<
+  string,
+  { label: string; costPerDesignUsd: number; api: "images" | "chat" }
+>;
+export type ImageModelId = keyof typeof IMAGE_MODEL_CATALOGUE;
+export function isImageModelId(v: unknown): v is ImageModelId {
+  return typeof v === "string" && Object.hasOwn(IMAGE_MODEL_CATALOGUE, v);
+}
+
+/** Default model per tier, used until an admin changes it in Settings. */
 export const IMAGE_MODELS = {
   free: "meta/muse-image-2",
   pro: "google/gemini-nano-banana-3",
-} as const satisfies Record<ImageTier, string>;
-/** Designs a single generation may produce, per tier. */
+} as const satisfies Record<ImageTier, ImageModelId>;
+/** Default designs per generation, per tier. */
 export const MAX_DESIGNS_PER_GENERATION = { free: 2, pro: 3 } as const satisfies Record<
   ImageTier,
   number
 >;
-/** Default model, used where no tier is known (every account is free until Pro launches). */
+/** Default model, used where no tier is known. */
 export const IMAGE_MODEL = IMAGE_MODELS.free;
 export const IMAGE_PROMPT_VERSION = "concept-v3";
 
@@ -148,13 +182,16 @@ export function createOpenRouterImageGenerator(
         input["imageDataUrl"] === undefined || input["imageDataUrl"] === null
           ? undefined
           : requiredText(input["imageDataUrl"]);
+      // An explicit catalogue model wins; otherwise the tier's default.
       const tier: ImageTier = input["tier"] === "pro" ? "pro" : "free";
-      const model = IMAGE_MODELS[tier];
+      const model: ImageModelId = isImageModelId(input["model"])
+        ? input["model"]
+        : IMAGE_MODELS[tier];
 
       let body: unknown;
       let status: number;
       let imageBase64: string | null;
-      if (tier === "pro") {
+      if (IMAGE_MODEL_CATALOGUE[model].api === "chat") {
         const content: Record<string, unknown>[] = [{ type: "text", text: prompt }];
         if (imageDataUrl) content.push({ type: "image_url", image_url: { url: imageDataUrl } });
         ({ body, status } = await post(CHAT_COMPLETIONS_URL, {

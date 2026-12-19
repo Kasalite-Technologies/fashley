@@ -3,7 +3,13 @@ import { err, errorEnvelope, newId, newRequestId, notFound } from "./errors";
 import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
-import { IMAGE_MODEL, MAX_DESIGNS_PER_GENERATION, type ImageTier } from "./openrouter";
+import { IMAGE_MODEL } from "./openrouter";
+import {
+  DESIGN_CEILING,
+  effectiveTier,
+  getGenerationSettings,
+  recordGeneration,
+} from "@/lib/admin/server/platform";
 import { sniffMime } from "./media";
 import { buildDesignPrompt } from "@/lib/design-prompt.server";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
@@ -32,7 +38,7 @@ const generateSchema = z.object({
     .max(MAX_IMAGE_DATA_URL_CHARS)
     .regex(/^data:image\/(jpeg|png|webp);base64,/),
   preferences: preferencesSchema,
-  count: z.number().int().min(1).max(MAX_DESIGNS_PER_GENERATION.pro),
+  count: z.number().int().min(1).max(DESIGN_CEILING.pro),
 });
 
 const saveSchema = z.object({
@@ -131,18 +137,24 @@ export function createStudioHandlers() {
     generate: (request: Request) =>
       wrap(async () => {
         const deps = resolveTailorHttpDeps();
-        await owner(deps, request);
+        const { db, userId } = await owner(deps, request);
         if (!deps.meta) throw err("FEATURE_UNAVAILABLE", "Generation is not configured.");
         const meta = deps.meta;
         const req = await body(request, generateSchema);
         const preferences = validatePreferences(req.preferences);
-        // Every account is free until the Pro plan launches; Pro will resolve here.
-        const tier: ImageTier = "free";
-        if (req.count > MAX_DESIGNS_PER_GENERATION[tier])
+        const [tier, settings] = await Promise.all([
+          effectiveTier(db, userId),
+          getGenerationSettings(db),
+        ]);
+        const { model, maxDesigns } = settings[tier];
+        if (req.count > maxDesigns)
           throw err(
             "INVALID_INPUT",
-            `Free accounts can generate up to ${MAX_DESIGNS_PER_GENERATION.free} designs at a time.`,
+            tier === "pro"
+              ? `Pro accounts can generate up to ${maxDesigns} designs at a time.`
+              : `Free accounts can generate up to ${maxDesigns} designs at a time.`,
           );
+        const startedAt = Date.now();
         // Stream NDJSON: one line per finished design, then a done line.
         // The client renders each preview as it lands instead of waiting
         // for the slowest image in the batch.
@@ -160,6 +172,7 @@ export function createStudioHandlers() {
                     prompt: buildDesignPrompt({ ...preferences, variant: i }),
                     imageDataUrl: req.imageDataUrl,
                     tier,
+                    model,
                   })
                   .then(asGenerateResult)
                   .then((result) => {
@@ -171,8 +184,17 @@ export function createStudioHandlers() {
                   }),
               ),
             );
+            await recordGeneration(db, {
+              userId,
+              surface: "studio",
+              tier,
+              model,
+              designsRequested: req.count,
+              designsSucceeded: succeeded,
+              durationMs: Date.now() - startedAt,
+            });
             if (!succeeded) {
-              send({ error: { message: "Meta provider is unavailable." } });
+              send({ error: { message: "Image provider is unavailable." } });
             } else {
               send({
                 done: true,

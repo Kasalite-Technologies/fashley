@@ -1,0 +1,82 @@
+/* Platform analytics: stat tiles, single-series charts, forms. Uses the
+   admin tokens from admin.css. */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.admin-stat {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.admin-stat-label {
+  font-size: 12px;
+  color: var(--ad-muted);
+}
+.admin-stat-value {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.admin-stat-hint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ad-faint);
+}
+.admin-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.admin-chart {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  padding: 12px 14px 8px;
+  margin: 0;
+}
+.admin-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  color: var(--ad-muted);
+  margin-bottom: 6px;
+}
+.admin-chart figcaption strong {
+  color: var(--ad-ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .admin-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.admin-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.admin-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.admin-form-row .admin-field {
+  flex: 1 1 150px;
+}
+.admin-h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 28px 0 8px;
+}

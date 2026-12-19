@@ -31,6 +31,11 @@ import {
   type MetaSegmentResult,
 } from "./meta";
 import { IMAGE_MODEL, IMAGE_PROMPT_VERSION, MAX_DESIGNS_PER_GENERATION } from "./openrouter";
+import {
+  effectiveTier,
+  getGenerationSettings,
+  recordGeneration,
+} from "@/lib/admin/server/platform";
 import { jobResultSchema, type Asset, type Job, type JobResult } from "../contracts";
 
 export const CONCEPT_STYLE_DIRECTIONS = [
@@ -735,19 +740,28 @@ export async function runJob(
       const assets: Asset[] = [];
       const warnings: string[] = [];
       let providerRequestId: string | null = null;
-      // Free tier: at most two style directions per generation.
+      // The plan picks the model; the number of directions stays fixed because
+      // the credit quote was taken for it when the job was created.
+      const [tier, settings] = await Promise.all([
+        effectiveTier(db, job.owner_user_id),
+        getGenerationSettings(db),
+      ]);
+      const model = settings[tier].model;
+      const startedAt = Date.now();
       const directions = CONCEPT_STYLE_DIRECTIONS.slice(0, MAX_DESIGNS_PER_GENERATION.free);
       for (const [index, direction] of directions.entries()) {
         try {
           const generated = await step(
             `generate_concept_${index + 1}`,
-            IMAGE_MODEL,
+            model,
             IMAGE_PROMPT_VERSION,
             async () => {
               const r = asGenerateResult(
                 await meta.generateConcept({
                   prompt: `${prompt} Style variation ${index + 1} of ${directions.length}: ${direction}. Keep the same reference fabric print.`,
                   ...(imageDataUrl ? { imageDataUrl } : {}),
+                  tier,
+                  model,
                 }),
               );
               return {
@@ -789,6 +803,16 @@ export async function runJob(
           );
         }
       }
+      await recordGeneration(db, {
+        id: `gen_${jobId}_${job.attempt_count}`,
+        userId: job.owner_user_id,
+        surface: "tailor",
+        tier,
+        model,
+        designsRequested: directions.length,
+        designsSucceeded: assets.length,
+        durationMs: Date.now() - startedAt,
+      });
       const [firstAsset] = assets;
       if (!firstAsset) throw providerUnavailable();
       result = {
@@ -796,7 +820,7 @@ export async function runJob(
         asset: firstAsset,
         assets,
         inputSnapshot: input,
-        modelId: IMAGE_MODEL,
+        modelId: model,
         promptVersion: IMAGE_PROMPT_VERSION,
         providerRequestId,
         warnings,
