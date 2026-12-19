@@ -1,7 +1,10 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
-import { adaptD1, secretResolver, type D1Like } from "../../src/lib/tailor/server/cloudflare";
+import {
+  adaptD1,
+  createProviderAdapter,
+  type D1Like,
+} from "../../src/lib/tailor/server/cloudflare";
 import { createR2MediaStore, type R2BucketLike } from "../../src/lib/tailor/server/media";
-import { createMetaAdapter } from "../../src/lib/tailor/server/meta";
 import { runJob } from "../../src/lib/tailor/server/jobs";
 
 /**
@@ -14,6 +17,7 @@ interface TailorWorkflowEnv {
   DB: D1Like;
   TAILOR_MEDIA: R2BucketLike;
   META_API_KEY?: string | { get(): Promise<string | null> };
+  OPENROUTER_API_KEY?: string | { get(): Promise<string | null> };
 }
 
 export class TailorWorkflow extends WorkflowEntrypoint<TailorWorkflowEnv, { jobId: string }> {
@@ -22,7 +26,7 @@ export class TailorWorkflow extends WorkflowEntrypoint<TailorWorkflowEnv, { jobI
     await step.do("run tailor job", async () => {
       const db = adaptD1(this.env.DB);
       const media = createR2MediaStore(this.env.TAILOR_MEDIA);
-      const meta = createMetaAdapter(secretResolver(this.env.META_API_KEY));
+      const meta = createProviderAdapter(this.env.META_API_KEY, this.env.OPENROUTER_API_KEY);
       await runJob(db, { meta, media }, jobId);
       return { jobId };
     });

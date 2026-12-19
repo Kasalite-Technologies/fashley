@@ -493,7 +493,11 @@ describe("runJob", () => {
     const meta = unusedMeta({
       generateConcept: async (input) => {
         expect((input as { prompt: string }).prompt).toContain("tpl_test");
-        return { providerRequestId: "gen_1", modelId: "muse-image-1.0", imageBase64: PNG_B64 };
+        return {
+          providerRequestId: "gen_1",
+          modelId: "google/gemini-nano-banana-3",
+          imageBase64: PNG_B64,
+        };
       },
     });
     const { workflow } = fakeWorkflow();
@@ -513,7 +517,7 @@ describe("runJob", () => {
     expect(done.state).toBe("completed");
     expect(done.result?.type).toBe("generate_concept");
     if (done.result?.type === "generate_concept") {
-      expect(done.result.modelId).toBe("muse-image-1.0");
+      expect(done.result.modelId).toBe("google/gemini-nano-banana-3");
       expect(done.result.providerRequestId).toBe("gen_1");
       expect(done.result.assets).toHaveLength(4);
       expect(done.result.asset.id).toBe(done.result.assets[0]?.id);

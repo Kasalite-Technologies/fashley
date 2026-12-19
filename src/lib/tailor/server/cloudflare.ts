@@ -5,6 +5,8 @@ import type { VerifiedActor } from "./identity";
 import { err, TailorError } from "./errors";
 import { createR2MediaStore, type R2BucketLike } from "./media";
 import { createMetaAdapter } from "./meta";
+import { createOpenRouterImageGenerator, withImageGenerator } from "./openrouter";
+import { UnconfiguredMetaAdapter } from "./config";
 import type { ImageCropper } from "./config";
 
 /**
@@ -236,6 +238,7 @@ export interface TailorWorkerEnv {
   DB?: unknown;
   CLERK_SECRET_KEY?: SecretBindingLike;
   META_API_KEY?: SecretBindingLike;
+  OPENROUTER_API_KEY?: SecretBindingLike;
   TAILOR_MEDIA?: unknown;
   TAILOR_WORKFLOW?: unknown;
   IMAGES?: unknown;
@@ -278,6 +281,17 @@ export function isD1Like(value: unknown): value is D1Like {
   );
 }
 
+/** Meta for fabric analysis, OpenRouter (Nano Banana 3) for concept images. A missing key fails closed. */
+export function createProviderAdapter(
+  metaApiKey: SecretBindingLike,
+  openRouterApiKey: SecretBindingLike,
+) {
+  return withImageGenerator(
+    metaApiKey ? createMetaAdapter(secretResolver(metaApiKey)) : new UnconfiguredMetaAdapter(),
+    createOpenRouterImageGenerator(secretResolver(openRouterApiKey)),
+  );
+}
+
 export function tailorDepsFromEnv(env: TailorWorkerEnv): TailorHttpDeps {
   const deps: TailorHttpDeps = {};
   if (isD1Like(env.DB)) deps.db = adaptD1(env.DB);
@@ -286,8 +300,8 @@ export function tailorDepsFromEnv(env: TailorWorkerEnv): TailorHttpDeps {
   }
   if (isR2Like(env.TAILOR_MEDIA)) deps.media = createR2MediaStore(env.TAILOR_MEDIA);
   if (isImagesLike(env.IMAGES)) deps.cropper = createImagesCropper(env.IMAGES);
-  if (env.META_API_KEY) {
-    deps.meta = createMetaAdapter(secretResolver(env.META_API_KEY));
+  if (env.META_API_KEY || env.OPENROUTER_API_KEY) {
+    deps.meta = createProviderAdapter(env.META_API_KEY, env.OPENROUTER_API_KEY);
   }
   if (isWorkflowLike(env.TAILOR_WORKFLOW)) {
     const binding = env.TAILOR_WORKFLOW;

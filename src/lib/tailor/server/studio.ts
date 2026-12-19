@@ -3,6 +3,8 @@ import { err, errorEnvelope, newId, newRequestId, notFound } from "./errors";
 import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
+import { IMAGE_MODEL } from "./openrouter";
+import { sniffMime } from "./media";
 import { buildDesignPrompt } from "@/lib/design-prompt.server";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
 
@@ -77,15 +79,14 @@ function validatePreferences(p: Preferences): Preferences {
 
 function asGenerateResult(raw: unknown): MetaGenerateResult {
   if (typeof raw !== "object" || raw === null)
-    throw err("PROVIDER_UNAVAILABLE", "Meta provider is unavailable.");
+    throw err("PROVIDER_UNAVAILABLE", "Image provider is unavailable.");
   const rec = raw as Record<string, unknown>;
   if (typeof rec["imageBase64"] !== "string" || !rec["imageBase64"])
-    throw err("PROVIDER_UNAVAILABLE", "Meta provider is unavailable.");
+    throw err("PROVIDER_UNAVAILABLE", "Image provider is unavailable.");
   return {
     providerRequestId:
       typeof rec["providerRequestId"] === "string" ? rec["providerRequestId"] : null,
-    modelId:
-      typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : "muse-image-1.0",
+    modelId: typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : IMAGE_MODEL,
     imageBase64: rec["imageBase64"],
   };
 }
@@ -208,8 +209,10 @@ export function createStudioHandlers() {
         }
         if (!bytes.length || bytes.length > 12_000_000)
           throw err("INVALID_INPUT", "Image data could not be read.");
+        const mime = sniffMime(bytes);
+        if (!mime) throw err("INVALID_INPUT", "Image data could not be read.");
         const id = newId("sdg");
-        const objectKey = `studio/${userId}/${id}.png`;
+        const objectKey = `studio/${userId}/${id}.${mime.split("/")[1]}`;
         await deps.media.putPrivate(objectKey, bytes);
         const now = Date.now();
         await db
@@ -226,7 +229,7 @@ export function createStudioHandlers() {
             req.preferences.hardware,
             req.preferences.notes,
             objectKey,
-            "image/png",
+            mime,
             now,
           )
           .run();

@@ -21,6 +21,17 @@ import { Label } from "@/components/ui/label";
 import { DESIGN_OPTIONS, HARDWARE, type DesignKind } from "@/lib/design-options";
 import { prepareFabric, type FabricCheck } from "@/lib/fabric";
 
+/** Generated images arrive as JPEG (Nano Banana) or PNG; read the type from the base64 magic bytes. */
+function imageExtension(b64: string): "jpg" | "png" | "webp" {
+  if (b64.startsWith("/9j/")) return "jpg";
+  if (b64.startsWith("UklGR")) return "webp";
+  return "png";
+}
+function toImageDataUrl(b64: string): string {
+  const ext = imageExtension(b64);
+  return `data:image/${ext === "jpg" ? "jpeg" : ext};base64,${b64}`;
+}
+
 const OCCASIONS = ["Everyday", "Work", "Church", "Wedding", "Party", "Formal event"];
 const KIND_ROUTES = {
   outfits: "/studio",
@@ -321,8 +332,8 @@ function Studio({ kind }: { kind: DesignKind }) {
     const result = results[index];
     if (!result) return;
     const a = document.createElement("a");
-    a.href = `data:image/png;base64,${result.imageBase64}`;
-    a.download = `fashley-${kind}-design-${index + 1}.png`;
+    a.href = toImageDataUrl(result.imageBase64);
+    a.download = `fashley-${kind}-design-${index + 1}.${imageExtension(result.imageBase64)}`;
     a.click();
   }
 
@@ -529,7 +540,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                   onClick={() => setLightboxIndex(i)}
                 >
                   <img
-                    src={`data:image/png;base64,${r.imageBase64}`}
+                    src={toImageDataUrl(r.imageBase64)}
                     alt={`Generated ${kind} design ${i + 1}`}
                     className="aspect-square w-full object-cover"
                   />
@@ -555,7 +566,7 @@ function Studio({ kind }: { kind: DesignKind }) {
             image={
               lightboxIndex !== null && results[lightboxIndex]
                 ? {
-                    src: `data:image/png;base64,${results[lightboxIndex].imageBase64}`,
+                    src: toImageDataUrl(results[lightboxIndex].imageBase64),
                     alt: `Generated ${kind} design ${lightboxIndex + 1}`,
                     caption: `${results[lightboxIndex].preferences.category} · ${results[lightboxIndex].preferences.style}`,
                   }

@@ -12,6 +12,7 @@ export * from "./briefs";
 export * from "./shares";
 export * from "./media";
 export * from "./meta";
+export * from "./openrouter";
 export * from "./uploads";
 export * from "./jobs";
 export * from "./fabric-selection";

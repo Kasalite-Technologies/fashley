@@ -30,6 +30,11 @@
       "binding": "META_API_KEY",
       "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
       "secret_name": "META_API_KEY"
+    },
+    {
+      "binding": "OPENROUTER_API_KEY",
+      "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
+      "secret_name": "OPENROUTER_API_KEY"
     }
   ],
   "workflows": [
