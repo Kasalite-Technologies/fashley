@@ -41,6 +41,8 @@ export const DEFAULT_GENERATION_SETTINGS: GenerationSettings = {
 
 const money = z.number().min(0).max(1_000_000);
 export const pricingSettingsSchema = z.object({
+  /** Checkout stays closed until an admin turns it on. */
+  purchasesEnabled: z.boolean().default(false),
   currency: z.enum(["GHS", "NGN", "USD"]),
   freeGenerations: z.number().int().min(0).max(100),
   proMonthlyPrice: money,
@@ -60,6 +62,7 @@ export const pricingSettingsSchema = z.object({
 });
 export type PricingSettings = z.infer<typeof pricingSettingsSchema>;
 export const DEFAULT_PRICING: PricingSettings = {
+  purchasesEnabled: false,
   currency: "GHS",
   freeGenerations: 3,
   proMonthlyPrice: 99,
@@ -96,7 +99,13 @@ export function getGenerationSettings(db: Db): Promise<GenerationSettings> {
   );
 }
 export function getPricingSettings(db: Db): Promise<PricingSettings> {
-  return readSetting(db, "pricing", pricingSettingsSchema, DEFAULT_PRICING);
+  // The schema fills defaults (e.g. purchasesEnabled) for settings saved earlier.
+  return readSetting(
+    db,
+    "pricing",
+    pricingSettingsSchema as unknown as z.ZodType<PricingSettings>,
+    DEFAULT_PRICING,
+  );
 }
 
 export function settingStatement(db: Db, key: string, value: unknown, actorUserId: string) {

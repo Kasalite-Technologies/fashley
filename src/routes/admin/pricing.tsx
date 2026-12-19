@@ -205,6 +205,24 @@ function Editor({ initial }: { initial: AdminSettings }) {
         {cur} per $1.
       </p>
 
+      <label
+        className="admin-note mt-4"
+        style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer" }}
+      >
+        <input
+          type="checkbox"
+          checked={pricing.purchasesEnabled}
+          onChange={(e) => setPricing({ ...pricing, purchasesEnabled: e.target.checked })}
+          style={{ marginTop: 3 }}
+        />
+        <span>
+          <strong style={{ color: "var(--ad-ink)" }}>Open purchases</strong>
+          <br />
+          Customers can buy Pro and credit packs through Paystack. Needs the Paystack secret key on
+          the site and the webhook set in your Paystack dashboard. Save prices to apply.
+        </span>
+      </label>
+
       <div className="admin-form-row mt-4">
         <label className="admin-field">
           <span>Currency</span>
@@ -387,7 +405,8 @@ function Editor({ initial }: { initial: AdminSettings }) {
         </button>
       </div>
       <p className="admin-cell-muted mt-3" style={{ fontSize: 12.5 }}>
-        Prices are stored now and shown to customers once Paystack checkout ships in phase 2.
+        Customers see these prices on their Plan & credits page. Changes apply to new checkouts
+        only.
       </p>
     </>
   );

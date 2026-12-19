@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Archive,
   CalendarDays,
+  CreditCard,
   FolderOpen,
   Home,
   Menu,
@@ -27,6 +28,7 @@ const NAV = [
   { to: "/events" as const, label: "Events", icon: CalendarDays },
   { to: "/events/mine" as const, label: "My events", icon: Ticket },
   { to: "/tailor" as const, label: "My outfit projects", icon: FolderOpen },
+  { to: "/billing" as const, label: "Plan & credits", icon: CreditCard },
   { to: "/" as const, label: "Home", icon: Home },
 ];
 

@@ -1,4 +1,5 @@
 import { createClerkClient, verifyToken } from "@clerk/backend";
+import { createPaystackClient } from "@/lib/billing/server/paystack";
 import type { Db, DbPrepared, DbRunResult } from "./db";
 import type { TailorHttpDeps } from "./http";
 import type { VerifiedActor } from "./identity";
@@ -239,6 +240,7 @@ export interface TailorWorkerEnv {
   CLERK_SECRET_KEY?: SecretBindingLike;
   META_API_KEY?: SecretBindingLike;
   OPENROUTER_API_KEY?: SecretBindingLike;
+  PAYSTACK_SECRET_KEY?: SecretBindingLike;
   TAILOR_MEDIA?: unknown;
   TAILOR_WORKFLOW?: unknown;
   IMAGES?: unknown;
@@ -302,6 +304,9 @@ export function tailorDepsFromEnv(env: TailorWorkerEnv): TailorHttpDeps {
   if (isImagesLike(env.IMAGES)) deps.cropper = createImagesCropper(env.IMAGES);
   if (env.META_API_KEY || env.OPENROUTER_API_KEY) {
     deps.meta = createProviderAdapter(env.META_API_KEY, env.OPENROUTER_API_KEY);
+  }
+  if (env.PAYSTACK_SECRET_KEY) {
+    deps.paystack = createPaystackClient(secretResolver(env.PAYSTACK_SECRET_KEY));
   }
   if (isWorkflowLike(env.TAILOR_WORKFLOW)) {
     const binding = env.TAILOR_WORKFLOW;

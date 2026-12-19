@@ -1,4 +1,5 @@
 import type { Db } from "./db";
+import type { PaystackClient } from "@/lib/billing/server/paystack";
 import { TailorError, errorEnvelope, err, newRequestId } from "./errors";
 import {
   defaultConfig,
@@ -78,6 +79,8 @@ export interface TailorHttpDeps {
   meta?: MetaAdapter;
   workflow?: WorkflowAdapter;
   cropper?: ImageCropper;
+  /** Paystack checkout/verify; absent until PAYSTACK_SECRET_KEY is bound. */
+  paystack?: PaystackClient;
 }
 let registered: TailorHttpDeps | undefined;
 export function setTailorHttpDeps(deps: TailorHttpDeps | undefined) {

@@ -152,6 +152,15 @@ function PlatformOverview() {
               }
             />
             <StatTile
+              label="Revenue"
+              value={
+                overview.data.revenue[0]
+                  ? `${overview.data.revenue[0].currency} ${overview.data.revenue[0].amount.toLocaleString("en-GB", { maximumFractionDigits: 2 })}`
+                  : "—"
+              }
+              hint={`${fmtInt(overview.data.kpis.payments)} Paystack payment${overview.data.kpis.payments === 1 ? "" : "s"}`}
+            />
+            <StatTile
               label="Saved designs"
               value={fmtInt(overview.data.kpis.savedDesigns)}
               hint={`${fmtInt(overview.data.kpis.projects)} tailor projects`}

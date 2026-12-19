@@ -86,6 +86,13 @@ export async function adminOverview(db: Db, input: { days: number }, now = nowMs
       avg_ms: number;
     }>();
 
+  const revenue = await db
+    .prepare(
+      "SELECT currency, COUNT(*) AS n, COALESCE(SUM(amount_minor), 0) AS minor FROM payments WHERE status = 'paid' AND paid_at >= ? GROUP BY currency ORDER BY minor DESC",
+    )
+    .bind(since)
+    .all<{ currency: string; n: number; minor: number }>();
+
   const { results: genRows } = await db
     .prepare(
       "SELECT created_at, tier, model, designs_requested, designs_succeeded, est_cost_micros FROM generation_log WHERE created_at >= ?",
@@ -157,7 +164,13 @@ export async function adminOverview(db: Db, input: { days: number }, now = nowMs
       failureRate: requested > 0 ? (requested - succeeded) / requested : 0,
       estimatedCostUsd: Number(totals?.cost ?? 0) / 1_000_000,
       avgDurationMs: Math.round(Number(totals?.avg_ms ?? 0)),
+      payments: revenue.results.reduce((sum, r) => sum + Number(r.n), 0),
     },
+    revenue: revenue.results.map((r) => ({
+      currency: r.currency,
+      payments: Number(r.n),
+      amount: Number(r.minor) / 100,
+    })),
     daily: [...daily.values()].map((d) => ({ ...d, costUsd: Math.round(d.costUsd * 1000) / 1000 })),
     byTier,
     byModel: [...byModel.values()].sort((a, b) => b.designs - a.designs),
@@ -270,7 +283,7 @@ export async function listUsers(db: Db, q: UserListQuery, now = nowMs()) {
 export async function userDetail(db: Db, userId: string, now = nowMs()) {
   const row = await db.prepare(`${USER_SELECT} WHERE u.id = ?`).bind(userId).first<UserListRow>();
   if (!row) throw err("NOT_FOUND", "User not found.");
-  const [generations, designs, ledger, plan, activity] = await Promise.all([
+  const [generations, designs, ledger, plan, activity, payments] = await Promise.all([
     db
       .prepare("SELECT * FROM generation_log WHERE user_id = ? ORDER BY created_at DESC LIMIT 50")
       .bind(userId)
@@ -316,9 +329,33 @@ export async function userDetail(db: Db, userId: string, now = nowMs()) {
         summary_json: string;
         created_at: number;
       }>(),
+    db
+      .prepare(
+        "SELECT reference, item_name, amount_minor, currency, status, channel, paid_at, created_at FROM payments WHERE user_id = ? ORDER BY created_at DESC LIMIT 50",
+      )
+      .bind(userId)
+      .all<{
+        reference: string;
+        item_name: string;
+        amount_minor: number;
+        currency: string;
+        status: string;
+        channel: string | null;
+        paid_at: number | null;
+        created_at: number;
+      }>(),
   ]);
   return {
     user: toUser(row, now),
+    payments: payments.results.map((p) => ({
+      reference: p.reference,
+      item: p.item_name,
+      amount: p.amount_minor / 100,
+      currency: p.currency,
+      status: p.status,
+      channel: p.channel,
+      createdAt: new Date(p.paid_at ?? p.created_at).toISOString(),
+    })),
     planNote: plan?.note || null,
     generations: generations.results.map((g) => ({
       id: g.id,

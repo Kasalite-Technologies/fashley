@@ -159,6 +159,57 @@ function UserDetail({ userId }: { userId: string }) {
         </div>
       )}
 
+      <h2 className="admin-h2">Payments</h2>
+      {d.payments.length === 0 ? (
+        <p className="admin-empty">No payments.</p>
+      ) : (
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Item</th>
+                <th scope="col">Status</th>
+                <th scope="col">Method</th>
+                <th scope="col">Reference</th>
+                <th scope="col" className="admin-num">
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.payments.map((p) => (
+                <tr key={p.reference}>
+                  <td className="admin-cell-muted">{fmtDateTime(p.createdAt)}</td>
+                  <td>{p.item}</td>
+                  <td>
+                    <span
+                      className="admin-pill"
+                      data-tone={
+                        p.status === "paid" ? "live" : p.status === "failed" ? "stop" : "draft"
+                      }
+                    >
+                      {p.status === "paid"
+                        ? "Paid"
+                        : p.status === "failed"
+                          ? "Failed"
+                          : "Not completed"}
+                    </span>
+                  </td>
+                  <td className="admin-cell-muted">{p.channel?.replace(/_/g, " ") ?? "—"}</td>
+                  <td className="admin-cell-muted">
+                    <code>{p.reference}</code>
+                  </td>
+                  <td className="admin-num">
+                    {p.currency} {p.amount.toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       <div className="admin-two-col">
         <div>
           <h2 className="admin-h2">Credit ledger</h2>
@@ -235,6 +286,7 @@ function UserDetail({ userId }: { userId: string }) {
 }
 
 function ledgerLabel(kind: string, auditRef: string | null) {
+  if (auditRef?.startsWith("fsh_")) return "Purchase";
   if (auditRef && kind === "pilot_grant") return "Admin grant";
   if (auditRef && kind === "debit") return "Admin removal";
   return (

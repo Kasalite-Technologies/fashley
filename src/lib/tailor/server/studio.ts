@@ -4,12 +4,8 @@ import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
 import { IMAGE_MODEL } from "./openrouter";
-import {
-  DESIGN_CEILING,
-  effectiveTier,
-  getGenerationSettings,
-  recordGeneration,
-} from "@/lib/admin/server/platform";
+import { DESIGN_CEILING } from "@/lib/admin/server/platform";
+import { claimGeneration, settleGeneration } from "@/lib/billing/server/billing";
 import { sniffMime } from "./media";
 import { buildDesignPrompt } from "@/lib/design-prompt.server";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
@@ -142,19 +138,10 @@ export function createStudioHandlers() {
         const meta = deps.meta;
         const req = await body(request, generateSchema);
         const preferences = validatePreferences(req.preferences);
-        const [tier, settings] = await Promise.all([
-          effectiveTier(db, userId),
-          getGenerationSettings(db),
-        ]);
-        const { model, maxDesigns } = settings[tier];
-        if (req.count > maxDesigns)
-          throw err(
-            "INVALID_INPUT",
-            tier === "pro"
-              ? `Pro accounts can generate up to ${maxDesigns} designs at a time.`
-              : `Free accounts can generate up to ${maxDesigns} designs at a time.`,
-          );
-        const startedAt = Date.now();
+        // Takes a free generation, Pro allowance or held credits before any
+        // image is requested; settled below once the designs are back.
+        const claim = await claimGeneration(db, userId, req.count);
+        const { tier, model } = claim;
         // Stream NDJSON: one line per finished design, then a done line.
         // The client renders each preview as it lands instead of waiting
         // for the slowest image in the batch.
@@ -184,21 +171,21 @@ export function createStudioHandlers() {
                   }),
               ),
             );
-            await recordGeneration(db, {
-              userId,
-              surface: "studio",
-              tier,
-              model,
-              designsRequested: req.count,
-              designsSucceeded: succeeded,
-              durationMs: Date.now() - startedAt,
-            });
+            const { creditsCharged } = await settleGeneration(db, claim, succeeded);
             if (!succeeded) {
               send({ error: { message: "Image provider is unavailable." } });
             } else {
               send({
                 done: true,
-                warnings: failed > 0 ? ["Some previews could not be generated."] : [],
+                creditsCharged,
+                warnings:
+                  failed > 0
+                    ? [
+                        claim.creditsHeld > 0
+                          ? "Some previews could not be generated. You weren't charged for them."
+                          : "Some previews could not be generated.",
+                      ]
+                    : [],
               });
             }
             controller.close();

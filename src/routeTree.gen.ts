@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BagDesignRouteImport } from './routes/bag-design'
+import { Route as BillingRouteImport } from './routes/billing'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -47,10 +48,14 @@ import { Route as ApiAdminOrganizersRouteImport } from './routes/api/admin/organ
 import { Route as ApiAdminReportsRouteImport } from './routes/api/admin/reports'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiAdminStaffRouteImport } from './routes/api/admin/staff'
+import { Route as ApiBillingIndexRouteImport } from './routes/api/billing/index'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
+import { Route as ApiBillingConfirmRouteImport } from './routes/api/billing/confirm'
 import { Route as ApiEventsIndexRouteImport } from './routes/api/events/index'
 import { Route as ApiEventsCitiesRouteImport } from './routes/api/events/cities'
 import { Route as ApiOrganizerProfileRouteImport } from './routes/api/organizer/profile'
 import { Route as ApiOrganizersSlugRouteImport } from './routes/api/organizers/$slug'
+import { Route as ApiPaystackWebhookRouteImport } from './routes/api/paystack/webhook'
 import { Route as ApiStudioDesignsRouteImport } from './routes/api/studio/designs'
 import { Route as ApiStudioGenerateRouteImport } from './routes/api/studio/generate'
 import { Route as ApiTailorConsentsRouteImport } from './routes/api/tailor/consents'
@@ -148,6 +153,11 @@ const AccountRoute = AccountRouteImport.update({
 const BagDesignRoute = BagDesignRouteImport.update({
   id: '/bag-design',
   path: '/bag-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -320,6 +330,21 @@ const ApiAdminStaffRoute = ApiAdminStaffRouteImport.update({
   path: '/api/admin/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingIndexRoute = ApiBillingIndexRouteImport.update({
+  id: '/api/billing/',
+  path: '/api/billing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingConfirmRoute = ApiBillingConfirmRouteImport.update({
+  id: '/api/billing/confirm',
+  path: '/api/billing/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEventsIndexRoute = ApiEventsIndexRouteImport.update({
   id: '/api/events/',
   path: '/api/events/',
@@ -338,6 +363,11 @@ const ApiOrganizerProfileRoute = ApiOrganizerProfileRouteImport.update({
 const ApiOrganizersSlugRoute = ApiOrganizersSlugRouteImport.update({
   id: '/api/organizers/$slug',
   path: '/api/organizers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
+  id: '/api/paystack/webhook',
+  path: '/api/paystack/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioDesignsRoute = ApiStudioDesignsRouteImport.update({
@@ -779,6 +809,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -811,9 +842,12 @@ export interface FileRoutesByFullPath {
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -824,6 +858,7 @@ export interface FileRoutesByFullPath {
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events/': typeof AdminEventsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
+  '/api/billing/': typeof ApiBillingIndexRoute
   '/api/events/': typeof ApiEventsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
   '/events/mine/': typeof EventsMineIndexRoute
@@ -901,6 +936,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -933,9 +969,12 @@ export interface FileRoutesByTo {
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -946,6 +985,7 @@ export interface FileRoutesByTo {
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events': typeof AdminEventsIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
+  '/api/billing': typeof ApiBillingIndexRoute
   '/api/events': typeof ApiEventsIndexRoute
   '/events/$slug': typeof EventsSlugIndexRoute
   '/events/mine': typeof EventsMineIndexRoute
@@ -1024,6 +1064,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -1056,9 +1097,12 @@ export interface FileRoutesById {
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -1069,6 +1113,7 @@ export interface FileRoutesById {
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events/': typeof AdminEventsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
+  '/api/billing/': typeof ApiBillingIndexRoute
   '/api/events/': typeof ApiEventsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
   '/events/mine/': typeof EventsMineIndexRoute
@@ -1148,6 +1193,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1180,9 +1226,12 @@ export interface FileRouteTypes {
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1193,6 +1242,7 @@ export interface FileRouteTypes {
     | '/tailor/projects/$projectId'
     | '/admin/events/'
     | '/admin/users/'
+    | '/api/billing/'
     | '/api/events/'
     | '/events/$slug/'
     | '/events/mine/'
@@ -1270,6 +1320,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1302,9 +1353,12 @@ export interface FileRouteTypes {
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1315,6 +1369,7 @@ export interface FileRouteTypes {
     | '/tailor/projects/$projectId'
     | '/admin/events'
     | '/admin/users'
+    | '/api/billing'
     | '/api/events'
     | '/events/$slug'
     | '/events/mine'
@@ -1392,6 +1447,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1424,9 +1480,12 @@ export interface FileRouteTypes {
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1437,6 +1496,7 @@ export interface FileRouteTypes {
     | '/tailor/projects/$projectId'
     | '/admin/events/'
     | '/admin/users/'
+    | '/api/billing/'
     | '/api/events/'
     | '/events/$slug/'
     | '/events/mine/'
@@ -1515,6 +1575,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   BagDesignRoute: typeof BagDesignRoute
+  BillingRoute: typeof BillingRoute
   ContactRoute: typeof ContactRoute
   DiscoverRoute: typeof DiscoverRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1545,9 +1606,12 @@ export interface RootRouteChildren {
   ApiAdminReportsRoute: typeof ApiAdminReportsRouteWithChildren
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiAdminStaffRoute: typeof ApiAdminStaffRouteWithChildren
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiBillingConfirmRoute: typeof ApiBillingConfirmRoute
   ApiEventsCitiesRoute: typeof ApiEventsCitiesRoute
   ApiOrganizerProfileRoute: typeof ApiOrganizerProfileRoute
   ApiOrganizersSlugRoute: typeof ApiOrganizersSlugRoute
+  ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
   ApiStudioDesignsRoute: typeof ApiStudioDesignsRouteWithChildren
   ApiStudioGenerateRoute: typeof ApiStudioGenerateRoute
   ApiTailorConsentsRoute: typeof ApiTailorConsentsRouteWithChildren
@@ -1557,6 +1621,7 @@ export interface RootRouteChildren {
   OrganizerEventsNewRoute: typeof OrganizerEventsNewRoute
   AdminEventsIndexRoute: typeof AdminEventsIndexRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+  ApiBillingIndexRoute: typeof ApiBillingIndexRoute
   ApiEventsIndexRoute: typeof ApiEventsIndexRoute
   EventsSlugIndexRoute: typeof EventsSlugIndexRoute
   EventsMineIndexRoute: typeof EventsMineIndexRoute
@@ -1629,6 +1694,13 @@ declare module '@tanstack/react-router' {
       path: '/bag-design'
       fullPath: '/bag-design'
       preLoaderRoute: typeof BagDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1869,6 +1941,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/': {
+      id: '/api/billing/'
+      path: '/api/billing'
+      fullPath: '/api/billing/'
+      preLoaderRoute: typeof ApiBillingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/confirm': {
+      id: '/api/billing/confirm'
+      path: '/api/billing/confirm'
+      fullPath: '/api/billing/confirm'
+      preLoaderRoute: typeof ApiBillingConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/events/': {
       id: '/api/events/'
       path: '/api/events'
@@ -1895,6 +1988,13 @@ declare module '@tanstack/react-router' {
       path: '/api/organizers/$slug'
       fullPath: '/api/organizers/$slug'
       preLoaderRoute: typeof ApiOrganizersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/paystack/webhook': {
+      id: '/api/paystack/webhook'
+      path: '/api/paystack/webhook'
+      fullPath: '/api/paystack/webhook'
+      preLoaderRoute: typeof ApiPaystackWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio/designs': {
@@ -2715,6 +2815,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   BagDesignRoute: BagDesignRoute,
+  BillingRoute: BillingRoute,
   ContactRoute: ContactRoute,
   DiscoverRoute: DiscoverRoute,
   PrivacyRoute: PrivacyRoute,
@@ -2745,9 +2846,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminReportsRoute: ApiAdminReportsRouteWithChildren,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiAdminStaffRoute: ApiAdminStaffRouteWithChildren,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiBillingConfirmRoute: ApiBillingConfirmRoute,
   ApiEventsCitiesRoute: ApiEventsCitiesRoute,
   ApiOrganizerProfileRoute: ApiOrganizerProfileRoute,
   ApiOrganizersSlugRoute: ApiOrganizersSlugRoute,
+  ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
   ApiStudioDesignsRoute: ApiStudioDesignsRouteWithChildren,
   ApiStudioGenerateRoute: ApiStudioGenerateRoute,
   ApiTailorConsentsRoute: ApiTailorConsentsRouteWithChildren,
@@ -2757,6 +2861,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizerEventsNewRoute: OrganizerEventsNewRoute,
   AdminEventsIndexRoute: AdminEventsIndexRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,
+  ApiBillingIndexRoute: ApiBillingIndexRoute,
   ApiEventsIndexRoute: ApiEventsIndexRoute,
   EventsSlugIndexRoute: EventsSlugIndexRoute,
   EventsMineIndexRoute: EventsMineIndexRoute,

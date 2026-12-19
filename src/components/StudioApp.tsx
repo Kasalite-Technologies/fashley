@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/tanstack-react-start";
 import { Camera, Download, Expand, ImagePlus, Loader2 } from "lucide-react";
@@ -20,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DESIGN_OPTIONS, HARDWARE, type DesignKind } from "@/lib/design-options";
 import { prepareFabric, type FabricCheck } from "@/lib/fabric";
+import { useBillingApi, type BillingSummary } from "@/lib/billing/client/api";
 
 /** Generated images arrive as JPEG (Nano Banana) or PNG; read the type from the base64 magic bytes. */
 function imageExtension(b64: string): "jpg" | "png" | "webp" {
@@ -117,8 +119,29 @@ function SignedOutStudio({ kind }: { kind: DesignKind }) {
   );
 }
 
+/** What the next generation will use, in one short line under the button. */
+function usageLine(s: BillingSummary | undefined, count: number) {
+  if (!s) return "";
+  const u = s.usage;
+  if (u.tier === "free" && u.freeGenerationsLeft > 0)
+    return `${u.freeGenerationsLeft} free generation${u.freeGenerationsLeft === 1 ? "" : "s"} left`;
+  const included = u.tier === "pro" ? Math.min(count, u.proDesignsLeft) : 0;
+  const cost = (count - included) * u.creditsPerDesign;
+  if (cost === 0) return `Pro: ${u.proDesignsLeft} designs left this month`;
+  return `Uses ${cost} credit${cost === 1 ? "" : "s"} · you have ${u.creditsAvailable}`;
+}
+
 function Studio({ kind }: { kind: DesignKind }) {
   const { getToken } = useAuth();
+  const billingApi = useBillingApi();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const billing = useQuery({
+    queryKey: ["billing"],
+    queryFn: () => billingApi.summary(),
+    retry: false,
+  });
+  const maxDesigns = billing.data?.usage.maxDesigns ?? 2;
   const options = DESIGN_OPTIONS[kind];
   const [fabric, setFabric] = useState<FabricCheck | null>(null);
   const [category, setCategory] = useState(options.categories[0] ?? "");
@@ -127,6 +150,9 @@ function Studio({ kind }: { kind: DesignKind }) {
   const [hardware, setHardware] = useState("Gold");
   const [notes, setNotes] = useState("");
   const [count, setCount] = useState(2);
+  useEffect(() => {
+    if (count > maxDesigns) setCount(maxDesigns);
+  }, [count, maxDesigns]);
   const [results, setResults] = useState<GeneratedImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
@@ -263,8 +289,14 @@ function Studio({ kind }: { kind: DesignKind }) {
       });
       if (!res.ok || !res.body) {
         const payload = (await res.json().catch(() => null)) as {
-          error?: { message?: string };
+          error?: { code?: string; message?: string };
         } | null;
+        if (payload?.error?.code === "BUDGET_EXCEEDED") {
+          toast.error(payload.error.message ?? "You're out of credits.", {
+            action: { label: "Get credits", onClick: () => void navigate({ to: "/billing" }) },
+          });
+          return;
+        }
         throw new Error(payload?.error?.message ?? "Generation failed. Please try again.");
       }
       // NDJSON stream: append each design as the provider finishes it, so
@@ -302,6 +334,7 @@ function Studio({ kind }: { kind: DesignKind }) {
       toast.error(e instanceof Error ? e.message : "Generation failed. Please try again.");
     } finally {
       setRunning(false);
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
     }
   }
 
@@ -472,7 +505,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                 How many designs
               </p>
               <div className="chip-group" role="group" aria-labelledby="studio-count">
-                {[1, 2].map((n) => (
+                {Array.from({ length: maxDesigns }, (_, i) => i + 1).map((n) => (
                   <button
                     key={n}
                     type="button"
@@ -502,6 +535,14 @@ function Studio({ kind }: { kind: DesignKind }) {
             )}
           </Button>
           {!fabric && <p className="mt-2 text-sm text-muted-foreground">Upload a photo first.</p>}
+          {fabric && billing.data && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {usageLine(billing.data, count)} ·{" "}
+              <Link to="/billing" className="underline">
+                {billing.data.usage.tier === "pro" ? "Plan & credits" : "Go Pro"}
+              </Link>
+            </p>
+          )}
         </section>
 
         <section className="studio-canvas" aria-live="polite" aria-busy={running}>
