@@ -20,7 +20,7 @@ import { AVOID_BLOCK, FABRIC_FIDELITY_BLOCK } from "../../design-prompt.server";
 import { getRevision } from "./projects";
 import { assembleBrief } from "./briefs";
 import { reserveCredits, settleCredits } from "./credits";
-import { sanitizeImage } from "./media";
+import { sanitizeImage, sniffMime } from "./media";
 import {
   base64ToBytes,
   bytesToDataUrl,
@@ -30,6 +30,12 @@ import {
   type MetaGenerateResult,
   type MetaSegmentResult,
 } from "./meta";
+import { IMAGE_MODEL, IMAGE_PROMPT_VERSION, MAX_DESIGNS_PER_GENERATION } from "./openrouter";
+import {
+  effectiveTier,
+  getGenerationSettings,
+  recordGeneration,
+} from "@/lib/admin/server/platform";
 import { jobResultSchema, type Asset, type Job, type JobResult } from "../contracts";
 
 export const CONCEPT_STYLE_DIRECTIONS = [
@@ -335,30 +341,6 @@ export async function retryJob(db: Db, deps: JobDeps, userId: string, jobId: str
   return toJob((await getJobRow(db, jobId))!);
 }
 
-function sniffMime(bytes: Uint8Array): string | null {
-  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8) return "image/jpeg";
-  if (
-    bytes.length >= 4 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  )
-    return "image/png";
-  if (
-    bytes.length >= 12 &&
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
-  )
-    return "image/webp";
-  return null;
-}
 function stripFence(text: string): string {
   const t = text.trim();
   if (!t.startsWith("```")) return t;
@@ -522,8 +504,7 @@ function asGenerateResult(raw: unknown): MetaGenerateResult {
   return {
     providerRequestId:
       typeof rec["providerRequestId"] === "string" ? rec["providerRequestId"] : null,
-    modelId:
-      typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : META_MODELS.generate,
+    modelId: typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : IMAGE_MODEL,
     imageBase64: rec["imageBase64"],
   };
 }
@@ -759,17 +740,28 @@ export async function runJob(
       const assets: Asset[] = [];
       const warnings: string[] = [];
       let providerRequestId: string | null = null;
-      for (const [index, direction] of CONCEPT_STYLE_DIRECTIONS.entries()) {
+      // The plan picks the model; the number of directions stays fixed because
+      // the credit quote was taken for it when the job was created.
+      const [tier, settings] = await Promise.all([
+        effectiveTier(db, job.owner_user_id),
+        getGenerationSettings(db),
+      ]);
+      const model = settings[tier].model;
+      const startedAt = Date.now();
+      const directions = CONCEPT_STYLE_DIRECTIONS.slice(0, MAX_DESIGNS_PER_GENERATION.free);
+      for (const [index, direction] of directions.entries()) {
         try {
           const generated = await step(
             `generate_concept_${index + 1}`,
-            META_MODELS.generate,
-            META_PROMPT_VERSIONS.generate,
+            model,
+            IMAGE_PROMPT_VERSION,
             async () => {
               const r = asGenerateResult(
                 await meta.generateConcept({
-                  prompt: `${prompt} Style variation ${index + 1} of ${CONCEPT_STYLE_DIRECTIONS.length}: ${direction}. Keep the same reference fabric print.`,
+                  prompt: `${prompt} Style variation ${index + 1} of ${directions.length}: ${direction}. Keep the same reference fabric print.`,
                   ...(imageDataUrl ? { imageDataUrl } : {}),
+                  tier,
+                  model,
                 }),
               );
               return {
@@ -807,10 +799,20 @@ export async function runJob(
           await setStage("generating");
         } catch {
           warnings.push(
-            `Style preview ${index + 1} of ${CONCEPT_STYLE_DIRECTIONS.length} could not be generated.`,
+            `Style preview ${index + 1} of ${directions.length} could not be generated.`,
           );
         }
       }
+      await recordGeneration(db, {
+        id: `gen_${jobId}_${job.attempt_count}`,
+        userId: job.owner_user_id,
+        surface: "tailor",
+        tier,
+        model,
+        designsRequested: directions.length,
+        designsSucceeded: assets.length,
+        durationMs: Date.now() - startedAt,
+      });
       const [firstAsset] = assets;
       if (!firstAsset) throw providerUnavailable();
       result = {
@@ -818,8 +820,8 @@ export async function runJob(
         asset: firstAsset,
         assets,
         inputSnapshot: input,
-        modelId: META_MODELS.generate,
-        promptVersion: META_PROMPT_VERSIONS.generate,
+        modelId: model,
+        promptVersion: IMAGE_PROMPT_VERSION,
         providerRequestId,
         warnings,
       };

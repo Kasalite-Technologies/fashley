@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BagDesignRouteImport } from './routes/bag-design'
+import { Route as BillingRouteImport } from './routes/billing'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -28,8 +29,10 @@ import { Route as WardrobeRouteImport } from './routes/wardrobe'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminActivityRouteImport } from './routes/admin/activity'
 import { Route as AdminOrganizersRouteImport } from './routes/admin/organizers'
+import { Route as AdminPricingRouteImport } from './routes/admin/pricing'
 import { Route as AdminReportsRouteImport } from './routes/admin/reports'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminStylesRouteImport } from './routes/admin/styles'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsSubmitRouteImport } from './routes/events/submit'
 import { Route as OrganizersSlugRouteImport } from './routes/organizers/$slug'
@@ -38,16 +41,22 @@ import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as TailorNewRouteImport } from './routes/tailor.new'
 import { Route as AdminEventsIndexRouteImport } from './routes/admin/events/index'
 import { Route as AdminEventsEventIdRouteImport } from './routes/admin/events/$eventId'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin/users/$userId'
 import { Route as ApiAdminActivityRouteImport } from './routes/api/admin/activity'
 import { Route as ApiAdminCountsRouteImport } from './routes/api/admin/counts'
 import { Route as ApiAdminOrganizersRouteImport } from './routes/api/admin/organizers'
 import { Route as ApiAdminReportsRouteImport } from './routes/api/admin/reports'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiAdminStaffRouteImport } from './routes/api/admin/staff'
+import { Route as ApiBillingIndexRouteImport } from './routes/api/billing/index'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
+import { Route as ApiBillingConfirmRouteImport } from './routes/api/billing/confirm'
 import { Route as ApiEventsIndexRouteImport } from './routes/api/events/index'
 import { Route as ApiEventsCitiesRouteImport } from './routes/api/events/cities'
 import { Route as ApiOrganizerProfileRouteImport } from './routes/api/organizer/profile'
 import { Route as ApiOrganizersSlugRouteImport } from './routes/api/organizers/$slug'
+import { Route as ApiPaystackWebhookRouteImport } from './routes/api/paystack/webhook'
 import { Route as ApiStudioDesignsRouteImport } from './routes/api/studio/designs'
 import { Route as ApiStudioGenerateRouteImport } from './routes/api/studio/generate'
 import { Route as ApiTailorConsentsRouteImport } from './routes/api/tailor/consents'
@@ -61,6 +70,9 @@ import { Route as OrganizerEventsNewRouteImport } from './routes/organizer/event
 import { Route as TailorProjectsProjectIdRouteImport } from './routes/tailor.projects.$projectId'
 import { Route as ApiAdminEventsIndexRouteImport } from './routes/api/admin/events/index'
 import { Route as ApiAdminNotificationsDispatchRouteImport } from './routes/api/admin/notifications/dispatch'
+import { Route as ApiAdminPlatformOverviewRouteImport } from './routes/api/admin/platform/overview'
+import { Route as ApiAdminPlatformSettingsRouteImport } from './routes/api/admin/platform/settings'
+import { Route as ApiAdminPlatformUsageRouteImport } from './routes/api/admin/platform/usage'
 import { Route as ApiAdminStaffGrantIdRouteImport } from './routes/api/admin/staff/$grantId'
 import { Route as ApiEventsSlugIndexRouteImport } from './routes/api/events/$slug/index'
 import { Route as ApiEventsSlugRegisterRouteImport } from './routes/api/events/$slug/register'
@@ -88,6 +100,9 @@ import { Route as ApiAdminEventsEventIdFeatureRouteImport } from './routes/api/a
 import { Route as ApiAdminEventsEventIdPublicationRouteImport } from './routes/api/admin/events/$eventId/publication'
 import { Route as ApiAdminEventsEventIdReviewRouteImport } from './routes/api/admin/events/$eventId/review'
 import { Route as ApiAdminOrganizersOrganizerIdStatusRouteImport } from './routes/api/admin/organizers/$organizerId/status'
+import { Route as ApiAdminPlatformStylesIndexRouteImport } from './routes/api/admin/platform/styles/index'
+import { Route as ApiAdminPlatformStylesStyleIdRouteImport } from './routes/api/admin/platform/styles/$styleId'
+import { Route as ApiAdminPlatformUsersIndexRouteImport } from './routes/api/admin/platform/users/index'
 import { Route as ApiAdminReportsReportIdResolveRouteImport } from './routes/api/admin/reports/$reportId/resolve'
 import { Route as ApiEventsIdEventIdCoverRouteImport } from './routes/api/events/id/$eventId/cover'
 import { Route as ApiEventsMeRegistrationsRegistrationIdRouteImport } from './routes/api/events/me/registrations/$registrationId'
@@ -113,6 +128,10 @@ import { Route as ApiTailorProjectsIdJobsRouteImport } from './routes/api/tailor
 import { Route as ApiTailorProjectsIdRevisionsRouteImport } from './routes/api/tailor/projects/$id/revisions'
 import { Route as ApiTailorProjectsIdUploadsRouteImport } from './routes/api/tailor/projects/$id/uploads'
 import { Route as ApiTailorSharesIdRevokeRouteImport } from './routes/api/tailor/shares/$id/revoke'
+import { Route as ApiAdminPlatformUsersUserIdIndexRouteImport } from './routes/api/admin/platform/users/$userId/index'
+import { Route as ApiAdminPlatformUsersUserIdCreditsRouteImport } from './routes/api/admin/platform/users/$userId/credits'
+import { Route as ApiAdminPlatformUsersUserIdPlanRouteImport } from './routes/api/admin/platform/users/$userId/plan'
+import { Route as ApiAdminPlatformUsersUserIdStatusRouteImport } from './routes/api/admin/platform/users/$userId/status'
 import { Route as ApiEventsMeRegistrationsRegistrationIdTicketRouteImport } from './routes/api/events/me/registrations/$registrationId/ticket'
 import { Route as ApiTailorProjectsIdUploadsUploadIdRouteImport } from './routes/api/tailor/projects/$id/uploads/$uploadId'
 import { Route as ApiOrganizerEventsEventIdAttendeesRegistrationIdPromoteRouteImport } from './routes/api/organizer/events/$eventId/attendees/$registrationId/promote'
@@ -137,6 +156,11 @@ const AccountRoute = AccountRouteImport.update({
 const BagDesignRoute = BagDesignRouteImport.update({
   id: '/bag-design',
   path: '/bag-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -214,6 +238,11 @@ const AdminOrganizersRoute = AdminOrganizersRouteImport.update({
   path: '/admin/organizers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPricingRoute = AdminPricingRouteImport.update({
+  id: '/admin/pricing',
+  path: '/admin/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
   id: '/admin/reports',
   path: '/admin/reports',
@@ -222,6 +251,11 @@ const AdminReportsRoute = AdminReportsRouteImport.update({
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/admin/settings',
   path: '/admin/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminStylesRoute = AdminStylesRouteImport.update({
+  id: '/admin/styles',
+  path: '/admin/styles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
@@ -264,6 +298,16 @@ const AdminEventsEventIdRoute = AdminEventsEventIdRouteImport.update({
   path: '/admin/events/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/admin/users/',
+  path: '/admin/users/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/admin/users/$userId',
+  path: '/admin/users/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminActivityRoute = ApiAdminActivityRouteImport.update({
   id: '/api/admin/activity',
   path: '/api/admin/activity',
@@ -294,6 +338,21 @@ const ApiAdminStaffRoute = ApiAdminStaffRouteImport.update({
   path: '/api/admin/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingIndexRoute = ApiBillingIndexRouteImport.update({
+  id: '/api/billing/',
+  path: '/api/billing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingConfirmRoute = ApiBillingConfirmRouteImport.update({
+  id: '/api/billing/confirm',
+  path: '/api/billing/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEventsIndexRoute = ApiEventsIndexRouteImport.update({
   id: '/api/events/',
   path: '/api/events/',
@@ -312,6 +371,11 @@ const ApiOrganizerProfileRoute = ApiOrganizerProfileRouteImport.update({
 const ApiOrganizersSlugRoute = ApiOrganizersSlugRouteImport.update({
   id: '/api/organizers/$slug',
   path: '/api/organizers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
+  id: '/api/paystack/webhook',
+  path: '/api/paystack/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioDesignsRoute = ApiStudioDesignsRouteImport.update({
@@ -380,6 +444,23 @@ const ApiAdminNotificationsDispatchRoute =
     path: '/api/admin/notifications/dispatch',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminPlatformOverviewRoute =
+  ApiAdminPlatformOverviewRouteImport.update({
+    id: '/api/admin/platform/overview',
+    path: '/api/admin/platform/overview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformSettingsRoute =
+  ApiAdminPlatformSettingsRouteImport.update({
+    id: '/api/admin/platform/settings',
+    path: '/api/admin/platform/settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformUsageRoute = ApiAdminPlatformUsageRouteImport.update({
+  id: '/api/admin/platform/usage',
+  path: '/api/admin/platform/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminStaffGrantIdRoute = ApiAdminStaffGrantIdRouteImport.update({
   id: '/$grantId',
   path: '/$grantId',
@@ -524,6 +605,24 @@ const ApiAdminOrganizersOrganizerIdStatusRoute =
     id: '/$organizerId/status',
     path: '/$organizerId/status',
     getParentRoute: () => ApiAdminOrganizersRoute,
+  } as any)
+const ApiAdminPlatformStylesIndexRoute =
+  ApiAdminPlatformStylesIndexRouteImport.update({
+    id: '/api/admin/platform/styles/',
+    path: '/api/admin/platform/styles/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformStylesStyleIdRoute =
+  ApiAdminPlatformStylesStyleIdRouteImport.update({
+    id: '/api/admin/platform/styles/$styleId',
+    path: '/api/admin/platform/styles/$styleId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformUsersIndexRoute =
+  ApiAdminPlatformUsersIndexRouteImport.update({
+    id: '/api/admin/platform/users/',
+    path: '/api/admin/platform/users/',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiAdminReportsReportIdResolveRoute =
   ApiAdminReportsReportIdResolveRouteImport.update({
@@ -670,6 +769,30 @@ const ApiTailorSharesIdRevokeRoute = ApiTailorSharesIdRevokeRouteImport.update({
   path: '/api/tailor/shares/$id/revoke',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminPlatformUsersUserIdIndexRoute =
+  ApiAdminPlatformUsersUserIdIndexRouteImport.update({
+    id: '/api/admin/platform/users/$userId/',
+    path: '/api/admin/platform/users/$userId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformUsersUserIdCreditsRoute =
+  ApiAdminPlatformUsersUserIdCreditsRouteImport.update({
+    id: '/api/admin/platform/users/$userId/credits',
+    path: '/api/admin/platform/users/$userId/credits',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformUsersUserIdPlanRoute =
+  ApiAdminPlatformUsersUserIdPlanRouteImport.update({
+    id: '/api/admin/platform/users/$userId/plan',
+    path: '/api/admin/platform/users/$userId/plan',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPlatformUsersUserIdStatusRoute =
+  ApiAdminPlatformUsersUserIdStatusRouteImport.update({
+    id: '/api/admin/platform/users/$userId/status',
+    path: '/api/admin/platform/users/$userId/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiEventsMeRegistrationsRegistrationIdTicketRoute =
   ApiEventsMeRegistrationsRegistrationIdTicketRouteImport.update({
     id: '/ticket',
@@ -706,6 +829,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -720,8 +844,10 @@ export interface FileRoutesByFullPath {
   '/wardrobe': typeof WardrobeRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/styles': typeof AdminStylesRoute
   '/events/submit': typeof EventsSubmitRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -730,15 +856,19 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/activity': typeof ApiAdminActivityRoute
   '/api/admin/counts': typeof ApiAdminCountsRoute
   '/api/admin/organizers': typeof ApiAdminOrganizersRouteWithChildren
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -748,11 +878,16 @@ export interface FileRoutesByFullPath {
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/api/billing/': typeof ApiBillingIndexRoute
   '/api/events/': typeof ApiEventsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
   '/events/mine/': typeof EventsMineIndexRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/api/admin/notifications/dispatch': typeof ApiAdminNotificationsDispatchRoute
+  '/api/admin/platform/overview': typeof ApiAdminPlatformOverviewRoute
+  '/api/admin/platform/settings': typeof ApiAdminPlatformSettingsRoute
+  '/api/admin/platform/usage': typeof ApiAdminPlatformUsageRoute
   '/api/admin/staff/$grantId': typeof ApiAdminStaffGrantIdRoute
   '/api/events/$slug/register': typeof ApiEventsSlugRegisterRoute
   '/api/events/$slug/reports': typeof ApiEventsSlugReportsRoute
@@ -780,6 +915,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/events/$eventId/publication': typeof ApiAdminEventsEventIdPublicationRoute
   '/api/admin/events/$eventId/review': typeof ApiAdminEventsEventIdReviewRoute
   '/api/admin/organizers/$organizerId/status': typeof ApiAdminOrganizersOrganizerIdStatusRoute
+  '/api/admin/platform/styles/$styleId': typeof ApiAdminPlatformStylesStyleIdRoute
   '/api/admin/reports/$reportId/resolve': typeof ApiAdminReportsReportIdResolveRoute
   '/api/events/id/$eventId/cover': typeof ApiEventsIdEventIdCoverRoute
   '/api/events/me/registrations/$registrationId': typeof ApiEventsMeRegistrationsRegistrationIdRouteWithChildren
@@ -805,9 +941,15 @@ export interface FileRoutesByFullPath {
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId/': typeof ApiAdminEventsEventIdIndexRoute
+  '/api/admin/platform/styles/': typeof ApiAdminPlatformStylesIndexRoute
+  '/api/admin/platform/users/': typeof ApiAdminPlatformUsersIndexRoute
   '/api/organizer/events/$eventId/': typeof ApiOrganizerEventsEventIdIndexRoute
+  '/api/admin/platform/users/$userId/credits': typeof ApiAdminPlatformUsersUserIdCreditsRoute
+  '/api/admin/platform/users/$userId/plan': typeof ApiAdminPlatformUsersUserIdPlanRoute
+  '/api/admin/platform/users/$userId/status': typeof ApiAdminPlatformUsersUserIdStatusRoute
   '/api/events/me/registrations/$registrationId/ticket': typeof ApiEventsMeRegistrationsRegistrationIdTicketRoute
   '/api/tailor/projects/$id/uploads/$uploadId': typeof ApiTailorProjectsIdUploadsUploadIdRouteWithChildren
+  '/api/admin/platform/users/$userId/': typeof ApiAdminPlatformUsersUserIdIndexRoute
   '/api/organizer/events/$eventId/attendees/$registrationId/promote': typeof ApiOrganizerEventsEventIdAttendeesRegistrationIdPromoteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/complete': typeof ApiTailorProjectsIdUploadsUploadIdCompleteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/content': typeof ApiTailorProjectsIdUploadsUploadIdContentRoute
@@ -817,6 +959,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -831,8 +974,10 @@ export interface FileRoutesByTo {
   '/wardrobe': typeof WardrobeRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/styles': typeof AdminStylesRoute
   '/events/submit': typeof EventsSubmitRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -841,15 +986,19 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/events': typeof EventsIndexRoute
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/activity': typeof ApiAdminActivityRoute
   '/api/admin/counts': typeof ApiAdminCountsRoute
   '/api/admin/organizers': typeof ApiAdminOrganizersRouteWithChildren
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -859,11 +1008,16 @@ export interface FileRoutesByTo {
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events': typeof AdminEventsIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
+  '/api/billing': typeof ApiBillingIndexRoute
   '/api/events': typeof ApiEventsIndexRoute
   '/events/$slug': typeof EventsSlugIndexRoute
   '/events/mine': typeof EventsMineIndexRoute
   '/organizer/events': typeof OrganizerEventsIndexRoute
   '/api/admin/notifications/dispatch': typeof ApiAdminNotificationsDispatchRoute
+  '/api/admin/platform/overview': typeof ApiAdminPlatformOverviewRoute
+  '/api/admin/platform/settings': typeof ApiAdminPlatformSettingsRoute
+  '/api/admin/platform/usage': typeof ApiAdminPlatformUsageRoute
   '/api/admin/staff/$grantId': typeof ApiAdminStaffGrantIdRoute
   '/api/events/$slug/register': typeof ApiEventsSlugRegisterRoute
   '/api/events/$slug/reports': typeof ApiEventsSlugReportsRoute
@@ -891,6 +1045,7 @@ export interface FileRoutesByTo {
   '/api/admin/events/$eventId/publication': typeof ApiAdminEventsEventIdPublicationRoute
   '/api/admin/events/$eventId/review': typeof ApiAdminEventsEventIdReviewRoute
   '/api/admin/organizers/$organizerId/status': typeof ApiAdminOrganizersOrganizerIdStatusRoute
+  '/api/admin/platform/styles/$styleId': typeof ApiAdminPlatformStylesStyleIdRoute
   '/api/admin/reports/$reportId/resolve': typeof ApiAdminReportsReportIdResolveRoute
   '/api/events/id/$eventId/cover': typeof ApiEventsIdEventIdCoverRoute
   '/api/events/me/registrations/$registrationId': typeof ApiEventsMeRegistrationsRegistrationIdRouteWithChildren
@@ -916,9 +1071,15 @@ export interface FileRoutesByTo {
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId': typeof ApiAdminEventsEventIdIndexRoute
+  '/api/admin/platform/styles': typeof ApiAdminPlatformStylesIndexRoute
+  '/api/admin/platform/users': typeof ApiAdminPlatformUsersIndexRoute
   '/api/organizer/events/$eventId': typeof ApiOrganizerEventsEventIdIndexRoute
+  '/api/admin/platform/users/$userId/credits': typeof ApiAdminPlatformUsersUserIdCreditsRoute
+  '/api/admin/platform/users/$userId/plan': typeof ApiAdminPlatformUsersUserIdPlanRoute
+  '/api/admin/platform/users/$userId/status': typeof ApiAdminPlatformUsersUserIdStatusRoute
   '/api/events/me/registrations/$registrationId/ticket': typeof ApiEventsMeRegistrationsRegistrationIdTicketRoute
   '/api/tailor/projects/$id/uploads/$uploadId': typeof ApiTailorProjectsIdUploadsUploadIdRouteWithChildren
+  '/api/admin/platform/users/$userId': typeof ApiAdminPlatformUsersUserIdIndexRoute
   '/api/organizer/events/$eventId/attendees/$registrationId/promote': typeof ApiOrganizerEventsEventIdAttendeesRegistrationIdPromoteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/complete': typeof ApiTailorProjectsIdUploadsUploadIdCompleteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/content': typeof ApiTailorProjectsIdUploadsUploadIdContentRoute
@@ -929,6 +1090,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/bag-design': typeof BagDesignRoute
+  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/discover': typeof DiscoverRoute
   '/privacy': typeof PrivacyRoute
@@ -943,8 +1105,10 @@ export interface FileRoutesById {
   '/wardrobe': typeof WardrobeRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/organizers': typeof AdminOrganizersRoute
+  '/admin/pricing': typeof AdminPricingRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/styles': typeof AdminStylesRoute
   '/events/submit': typeof EventsSubmitRoute
   '/organizers/$slug': typeof OrganizersSlugRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -953,15 +1117,19 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/events/': typeof EventsIndexRoute
   '/admin/events/$eventId': typeof AdminEventsEventIdRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/activity': typeof ApiAdminActivityRoute
   '/api/admin/counts': typeof ApiAdminCountsRoute
   '/api/admin/organizers': typeof ApiAdminOrganizersRouteWithChildren
   '/api/admin/reports': typeof ApiAdminReportsRouteWithChildren
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/admin/staff': typeof ApiAdminStaffRouteWithChildren
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/billing/confirm': typeof ApiBillingConfirmRoute
   '/api/events/cities': typeof ApiEventsCitiesRoute
   '/api/organizer/profile': typeof ApiOrganizerProfileRoute
   '/api/organizers/$slug': typeof ApiOrganizersSlugRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
   '/api/studio/designs': typeof ApiStudioDesignsRouteWithChildren
   '/api/studio/generate': typeof ApiStudioGenerateRoute
   '/api/tailor/consents': typeof ApiTailorConsentsRouteWithChildren
@@ -971,11 +1139,16 @@ export interface FileRoutesById {
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/tailor/projects/$projectId': typeof TailorProjectsProjectIdRouteWithChildren
   '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/api/billing/': typeof ApiBillingIndexRoute
   '/api/events/': typeof ApiEventsIndexRoute
   '/events/$slug/': typeof EventsSlugIndexRoute
   '/events/mine/': typeof EventsMineIndexRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/api/admin/notifications/dispatch': typeof ApiAdminNotificationsDispatchRoute
+  '/api/admin/platform/overview': typeof ApiAdminPlatformOverviewRoute
+  '/api/admin/platform/settings': typeof ApiAdminPlatformSettingsRoute
+  '/api/admin/platform/usage': typeof ApiAdminPlatformUsageRoute
   '/api/admin/staff/$grantId': typeof ApiAdminStaffGrantIdRoute
   '/api/events/$slug/register': typeof ApiEventsSlugRegisterRoute
   '/api/events/$slug/reports': typeof ApiEventsSlugReportsRoute
@@ -1003,6 +1176,7 @@ export interface FileRoutesById {
   '/api/admin/events/$eventId/publication': typeof ApiAdminEventsEventIdPublicationRoute
   '/api/admin/events/$eventId/review': typeof ApiAdminEventsEventIdReviewRoute
   '/api/admin/organizers/$organizerId/status': typeof ApiAdminOrganizersOrganizerIdStatusRoute
+  '/api/admin/platform/styles/$styleId': typeof ApiAdminPlatformStylesStyleIdRoute
   '/api/admin/reports/$reportId/resolve': typeof ApiAdminReportsReportIdResolveRoute
   '/api/events/id/$eventId/cover': typeof ApiEventsIdEventIdCoverRoute
   '/api/events/me/registrations/$registrationId': typeof ApiEventsMeRegistrationsRegistrationIdRouteWithChildren
@@ -1028,9 +1202,15 @@ export interface FileRoutesById {
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId/': typeof ApiAdminEventsEventIdIndexRoute
+  '/api/admin/platform/styles/': typeof ApiAdminPlatformStylesIndexRoute
+  '/api/admin/platform/users/': typeof ApiAdminPlatformUsersIndexRoute
   '/api/organizer/events/$eventId/': typeof ApiOrganizerEventsEventIdIndexRoute
+  '/api/admin/platform/users/$userId/credits': typeof ApiAdminPlatformUsersUserIdCreditsRoute
+  '/api/admin/platform/users/$userId/plan': typeof ApiAdminPlatformUsersUserIdPlanRoute
+  '/api/admin/platform/users/$userId/status': typeof ApiAdminPlatformUsersUserIdStatusRoute
   '/api/events/me/registrations/$registrationId/ticket': typeof ApiEventsMeRegistrationsRegistrationIdTicketRoute
   '/api/tailor/projects/$id/uploads/$uploadId': typeof ApiTailorProjectsIdUploadsUploadIdRouteWithChildren
+  '/api/admin/platform/users/$userId/': typeof ApiAdminPlatformUsersUserIdIndexRoute
   '/api/organizer/events/$eventId/attendees/$registrationId/promote': typeof ApiOrganizerEventsEventIdAttendeesRegistrationIdPromoteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/complete': typeof ApiTailorProjectsIdUploadsUploadIdCompleteRoute
   '/api/tailor/projects/$id/uploads/$uploadId/content': typeof ApiTailorProjectsIdUploadsUploadIdContentRoute
@@ -1042,6 +1222,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1056,8 +1237,10 @@ export interface FileRouteTypes {
     | '/wardrobe'
     | '/admin/activity'
     | '/admin/organizers'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/styles'
     | '/events/submit'
     | '/organizers/$slug'
     | '/product/$handle'
@@ -1066,15 +1249,19 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/events/'
     | '/admin/events/$eventId'
+    | '/admin/users/$userId'
     | '/api/admin/activity'
     | '/api/admin/counts'
     | '/api/admin/organizers'
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1084,11 +1271,16 @@ export interface FileRouteTypes {
     | '/organizer/events/new'
     | '/tailor/projects/$projectId'
     | '/admin/events/'
+    | '/admin/users/'
+    | '/api/billing/'
     | '/api/events/'
     | '/events/$slug/'
     | '/events/mine/'
     | '/organizer/events/'
     | '/api/admin/notifications/dispatch'
+    | '/api/admin/platform/overview'
+    | '/api/admin/platform/settings'
+    | '/api/admin/platform/usage'
     | '/api/admin/staff/$grantId'
     | '/api/events/$slug/register'
     | '/api/events/$slug/reports'
@@ -1116,6 +1308,7 @@ export interface FileRouteTypes {
     | '/api/admin/events/$eventId/publication'
     | '/api/admin/events/$eventId/review'
     | '/api/admin/organizers/$organizerId/status'
+    | '/api/admin/platform/styles/$styleId'
     | '/api/admin/reports/$reportId/resolve'
     | '/api/events/id/$eventId/cover'
     | '/api/events/me/registrations/$registrationId'
@@ -1141,9 +1334,15 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/uploads'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId/'
+    | '/api/admin/platform/styles/'
+    | '/api/admin/platform/users/'
     | '/api/organizer/events/$eventId/'
+    | '/api/admin/platform/users/$userId/credits'
+    | '/api/admin/platform/users/$userId/plan'
+    | '/api/admin/platform/users/$userId/status'
     | '/api/events/me/registrations/$registrationId/ticket'
     | '/api/tailor/projects/$id/uploads/$uploadId'
+    | '/api/admin/platform/users/$userId/'
     | '/api/organizer/events/$eventId/attendees/$registrationId/promote'
     | '/api/tailor/projects/$id/uploads/$uploadId/complete'
     | '/api/tailor/projects/$id/uploads/$uploadId/content'
@@ -1153,6 +1352,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1167,8 +1367,10 @@ export interface FileRouteTypes {
     | '/wardrobe'
     | '/admin/activity'
     | '/admin/organizers'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/styles'
     | '/events/submit'
     | '/organizers/$slug'
     | '/product/$handle'
@@ -1177,15 +1379,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/events'
     | '/admin/events/$eventId'
+    | '/admin/users/$userId'
     | '/api/admin/activity'
     | '/api/admin/counts'
     | '/api/admin/organizers'
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1195,11 +1401,16 @@ export interface FileRouteTypes {
     | '/organizer/events/new'
     | '/tailor/projects/$projectId'
     | '/admin/events'
+    | '/admin/users'
+    | '/api/billing'
     | '/api/events'
     | '/events/$slug'
     | '/events/mine'
     | '/organizer/events'
     | '/api/admin/notifications/dispatch'
+    | '/api/admin/platform/overview'
+    | '/api/admin/platform/settings'
+    | '/api/admin/platform/usage'
     | '/api/admin/staff/$grantId'
     | '/api/events/$slug/register'
     | '/api/events/$slug/reports'
@@ -1227,6 +1438,7 @@ export interface FileRouteTypes {
     | '/api/admin/events/$eventId/publication'
     | '/api/admin/events/$eventId/review'
     | '/api/admin/organizers/$organizerId/status'
+    | '/api/admin/platform/styles/$styleId'
     | '/api/admin/reports/$reportId/resolve'
     | '/api/events/id/$eventId/cover'
     | '/api/events/me/registrations/$registrationId'
@@ -1252,9 +1464,15 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/uploads'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId'
+    | '/api/admin/platform/styles'
+    | '/api/admin/platform/users'
     | '/api/organizer/events/$eventId'
+    | '/api/admin/platform/users/$userId/credits'
+    | '/api/admin/platform/users/$userId/plan'
+    | '/api/admin/platform/users/$userId/status'
     | '/api/events/me/registrations/$registrationId/ticket'
     | '/api/tailor/projects/$id/uploads/$uploadId'
+    | '/api/admin/platform/users/$userId'
     | '/api/organizer/events/$eventId/attendees/$registrationId/promote'
     | '/api/tailor/projects/$id/uploads/$uploadId/complete'
     | '/api/tailor/projects/$id/uploads/$uploadId/content'
@@ -1264,6 +1482,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/bag-design'
+    | '/billing'
     | '/contact'
     | '/discover'
     | '/privacy'
@@ -1278,8 +1497,10 @@ export interface FileRouteTypes {
     | '/wardrobe'
     | '/admin/activity'
     | '/admin/organizers'
+    | '/admin/pricing'
     | '/admin/reports'
     | '/admin/settings'
+    | '/admin/styles'
     | '/events/submit'
     | '/organizers/$slug'
     | '/product/$handle'
@@ -1288,15 +1509,19 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/events/'
     | '/admin/events/$eventId'
+    | '/admin/users/$userId'
     | '/api/admin/activity'
     | '/api/admin/counts'
     | '/api/admin/organizers'
     | '/api/admin/reports'
     | '/api/admin/session'
     | '/api/admin/staff'
+    | '/api/billing/checkout'
+    | '/api/billing/confirm'
     | '/api/events/cities'
     | '/api/organizer/profile'
     | '/api/organizers/$slug'
+    | '/api/paystack/webhook'
     | '/api/studio/designs'
     | '/api/studio/generate'
     | '/api/tailor/consents'
@@ -1306,11 +1531,16 @@ export interface FileRouteTypes {
     | '/organizer/events/new'
     | '/tailor/projects/$projectId'
     | '/admin/events/'
+    | '/admin/users/'
+    | '/api/billing/'
     | '/api/events/'
     | '/events/$slug/'
     | '/events/mine/'
     | '/organizer/events/'
     | '/api/admin/notifications/dispatch'
+    | '/api/admin/platform/overview'
+    | '/api/admin/platform/settings'
+    | '/api/admin/platform/usage'
     | '/api/admin/staff/$grantId'
     | '/api/events/$slug/register'
     | '/api/events/$slug/reports'
@@ -1338,6 +1568,7 @@ export interface FileRouteTypes {
     | '/api/admin/events/$eventId/publication'
     | '/api/admin/events/$eventId/review'
     | '/api/admin/organizers/$organizerId/status'
+    | '/api/admin/platform/styles/$styleId'
     | '/api/admin/reports/$reportId/resolve'
     | '/api/events/id/$eventId/cover'
     | '/api/events/me/registrations/$registrationId'
@@ -1363,9 +1594,15 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/uploads'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId/'
+    | '/api/admin/platform/styles/'
+    | '/api/admin/platform/users/'
     | '/api/organizer/events/$eventId/'
+    | '/api/admin/platform/users/$userId/credits'
+    | '/api/admin/platform/users/$userId/plan'
+    | '/api/admin/platform/users/$userId/status'
     | '/api/events/me/registrations/$registrationId/ticket'
     | '/api/tailor/projects/$id/uploads/$uploadId'
+    | '/api/admin/platform/users/$userId/'
     | '/api/organizer/events/$eventId/attendees/$registrationId/promote'
     | '/api/tailor/projects/$id/uploads/$uploadId/complete'
     | '/api/tailor/projects/$id/uploads/$uploadId/content'
@@ -1376,6 +1613,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   BagDesignRoute: typeof BagDesignRoute
+  BillingRoute: typeof BillingRoute
   ContactRoute: typeof ContactRoute
   DiscoverRoute: typeof DiscoverRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1390,23 +1628,29 @@ export interface RootRouteChildren {
   WardrobeRoute: typeof WardrobeRoute
   AdminActivityRoute: typeof AdminActivityRoute
   AdminOrganizersRoute: typeof AdminOrganizersRoute
+  AdminPricingRoute: typeof AdminPricingRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminStylesRoute: typeof AdminStylesRoute
   EventsSubmitRoute: typeof EventsSubmitRoute
   OrganizersSlugRoute: typeof OrganizersSlugRoute
   ProductHandleRoute: typeof ProductHandleRoute
   AdminIndexRoute: typeof AdminIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
   AdminEventsEventIdRoute: typeof AdminEventsEventIdRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   ApiAdminActivityRoute: typeof ApiAdminActivityRoute
   ApiAdminCountsRoute: typeof ApiAdminCountsRoute
   ApiAdminOrganizersRoute: typeof ApiAdminOrganizersRouteWithChildren
   ApiAdminReportsRoute: typeof ApiAdminReportsRouteWithChildren
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiAdminStaffRoute: typeof ApiAdminStaffRouteWithChildren
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiBillingConfirmRoute: typeof ApiBillingConfirmRoute
   ApiEventsCitiesRoute: typeof ApiEventsCitiesRoute
   ApiOrganizerProfileRoute: typeof ApiOrganizerProfileRoute
   ApiOrganizersSlugRoute: typeof ApiOrganizersSlugRoute
+  ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
   ApiStudioDesignsRoute: typeof ApiStudioDesignsRouteWithChildren
   ApiStudioGenerateRoute: typeof ApiStudioGenerateRoute
   ApiTailorConsentsRoute: typeof ApiTailorConsentsRouteWithChildren
@@ -1415,11 +1659,16 @@ export interface RootRouteChildren {
   ApiTailorTemplatesRoute: typeof ApiTailorTemplatesRouteWithChildren
   OrganizerEventsNewRoute: typeof OrganizerEventsNewRoute
   AdminEventsIndexRoute: typeof AdminEventsIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+  ApiBillingIndexRoute: typeof ApiBillingIndexRoute
   ApiEventsIndexRoute: typeof ApiEventsIndexRoute
   EventsSlugIndexRoute: typeof EventsSlugIndexRoute
   EventsMineIndexRoute: typeof EventsMineIndexRoute
   OrganizerEventsIndexRoute: typeof OrganizerEventsIndexRoute
   ApiAdminNotificationsDispatchRoute: typeof ApiAdminNotificationsDispatchRoute
+  ApiAdminPlatformOverviewRoute: typeof ApiAdminPlatformOverviewRoute
+  ApiAdminPlatformSettingsRoute: typeof ApiAdminPlatformSettingsRoute
+  ApiAdminPlatformUsageRoute: typeof ApiAdminPlatformUsageRoute
   ApiEventsSlugRegisterRoute: typeof ApiEventsSlugRegisterRoute
   ApiEventsSlugReportsRoute: typeof ApiEventsSlugReportsRoute
   ApiEventsSlugWaitlistRoute: typeof ApiEventsSlugWaitlistRoute
@@ -1439,6 +1688,7 @@ export interface RootRouteChildren {
   ApiAdminEventsEventIdFeatureRoute: typeof ApiAdminEventsEventIdFeatureRoute
   ApiAdminEventsEventIdPublicationRoute: typeof ApiAdminEventsEventIdPublicationRoute
   ApiAdminEventsEventIdReviewRoute: typeof ApiAdminEventsEventIdReviewRoute
+  ApiAdminPlatformStylesStyleIdRoute: typeof ApiAdminPlatformStylesStyleIdRoute
   ApiEventsIdEventIdCoverRoute: typeof ApiEventsIdEventIdCoverRoute
   ApiOrganizerEventsEventIdAttendeesRoute: typeof ApiOrganizerEventsEventIdAttendeesRouteWithChildren
   ApiOrganizerEventsEventIdCheckInRoute: typeof ApiOrganizerEventsEventIdCheckInRoute
@@ -1448,7 +1698,13 @@ export interface RootRouteChildren {
   ApiOrganizerEventsEventIdWithdrawRoute: typeof ApiOrganizerEventsEventIdWithdrawRoute
   ApiTailorSharesIdRevokeRoute: typeof ApiTailorSharesIdRevokeRoute
   ApiAdminEventsEventIdIndexRoute: typeof ApiAdminEventsEventIdIndexRoute
+  ApiAdminPlatformStylesIndexRoute: typeof ApiAdminPlatformStylesIndexRoute
+  ApiAdminPlatformUsersIndexRoute: typeof ApiAdminPlatformUsersIndexRoute
   ApiOrganizerEventsEventIdIndexRoute: typeof ApiOrganizerEventsEventIdIndexRoute
+  ApiAdminPlatformUsersUserIdCreditsRoute: typeof ApiAdminPlatformUsersUserIdCreditsRoute
+  ApiAdminPlatformUsersUserIdPlanRoute: typeof ApiAdminPlatformUsersUserIdPlanRoute
+  ApiAdminPlatformUsersUserIdStatusRoute: typeof ApiAdminPlatformUsersUserIdStatusRoute
+  ApiAdminPlatformUsersUserIdIndexRoute: typeof ApiAdminPlatformUsersUserIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1479,6 +1735,13 @@ declare module '@tanstack/react-router' {
       path: '/bag-design'
       fullPath: '/bag-design'
       preLoaderRoute: typeof BagDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1586,6 +1849,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrganizersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/pricing': {
+      id: '/admin/pricing'
+      path: '/admin/pricing'
+      fullPath: '/admin/pricing'
+      preLoaderRoute: typeof AdminPricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/reports': {
       id: '/admin/reports'
       path: '/admin/reports'
@@ -1598,6 +1868,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/settings'
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/styles': {
+      id: '/admin/styles'
+      path: '/admin/styles'
+      fullPath: '/admin/styles'
+      preLoaderRoute: typeof AdminStylesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/': {
@@ -1656,6 +1933,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEventsEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/admin/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/admin/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/activity': {
       id: '/api/admin/activity'
       path: '/api/admin/activity'
@@ -1698,6 +1989,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/': {
+      id: '/api/billing/'
+      path: '/api/billing'
+      fullPath: '/api/billing/'
+      preLoaderRoute: typeof ApiBillingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/confirm': {
+      id: '/api/billing/confirm'
+      path: '/api/billing/confirm'
+      fullPath: '/api/billing/confirm'
+      preLoaderRoute: typeof ApiBillingConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/events/': {
       id: '/api/events/'
       path: '/api/events'
@@ -1724,6 +2036,13 @@ declare module '@tanstack/react-router' {
       path: '/api/organizers/$slug'
       fullPath: '/api/organizers/$slug'
       preLoaderRoute: typeof ApiOrganizersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/paystack/webhook': {
+      id: '/api/paystack/webhook'
+      path: '/api/paystack/webhook'
+      fullPath: '/api/paystack/webhook'
+      preLoaderRoute: typeof ApiPaystackWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio/designs': {
@@ -1815,6 +2134,27 @@ declare module '@tanstack/react-router' {
       path: '/api/admin/notifications/dispatch'
       fullPath: '/api/admin/notifications/dispatch'
       preLoaderRoute: typeof ApiAdminNotificationsDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/overview': {
+      id: '/api/admin/platform/overview'
+      path: '/api/admin/platform/overview'
+      fullPath: '/api/admin/platform/overview'
+      preLoaderRoute: typeof ApiAdminPlatformOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/settings': {
+      id: '/api/admin/platform/settings'
+      path: '/api/admin/platform/settings'
+      fullPath: '/api/admin/platform/settings'
+      preLoaderRoute: typeof ApiAdminPlatformSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/usage': {
+      id: '/api/admin/platform/usage'
+      path: '/api/admin/platform/usage'
+      fullPath: '/api/admin/platform/usage'
+      preLoaderRoute: typeof ApiAdminPlatformUsageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/staff/$grantId': {
@@ -2006,6 +2346,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminOrganizersOrganizerIdStatusRouteImport
       parentRoute: typeof ApiAdminOrganizersRoute
     }
+    '/api/admin/platform/styles/': {
+      id: '/api/admin/platform/styles/'
+      path: '/api/admin/platform/styles'
+      fullPath: '/api/admin/platform/styles/'
+      preLoaderRoute: typeof ApiAdminPlatformStylesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/styles/$styleId': {
+      id: '/api/admin/platform/styles/$styleId'
+      path: '/api/admin/platform/styles/$styleId'
+      fullPath: '/api/admin/platform/styles/$styleId'
+      preLoaderRoute: typeof ApiAdminPlatformStylesStyleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/users/': {
+      id: '/api/admin/platform/users/'
+      path: '/api/admin/platform/users'
+      fullPath: '/api/admin/platform/users/'
+      preLoaderRoute: typeof ApiAdminPlatformUsersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/reports/$reportId/resolve': {
       id: '/api/admin/reports/$reportId/resolve'
       path: '/$reportId/resolve'
@@ -2179,6 +2540,34 @@ declare module '@tanstack/react-router' {
       path: '/api/tailor/shares/$id/revoke'
       fullPath: '/api/tailor/shares/$id/revoke'
       preLoaderRoute: typeof ApiTailorSharesIdRevokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/users/$userId/': {
+      id: '/api/admin/platform/users/$userId/'
+      path: '/api/admin/platform/users/$userId'
+      fullPath: '/api/admin/platform/users/$userId/'
+      preLoaderRoute: typeof ApiAdminPlatformUsersUserIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/users/$userId/credits': {
+      id: '/api/admin/platform/users/$userId/credits'
+      path: '/api/admin/platform/users/$userId/credits'
+      fullPath: '/api/admin/platform/users/$userId/credits'
+      preLoaderRoute: typeof ApiAdminPlatformUsersUserIdCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/users/$userId/plan': {
+      id: '/api/admin/platform/users/$userId/plan'
+      path: '/api/admin/platform/users/$userId/plan'
+      fullPath: '/api/admin/platform/users/$userId/plan'
+      preLoaderRoute: typeof ApiAdminPlatformUsersUserIdPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/platform/users/$userId/status': {
+      id: '/api/admin/platform/users/$userId/status'
+      path: '/api/admin/platform/users/$userId/status'
+      fullPath: '/api/admin/platform/users/$userId/status'
+      preLoaderRoute: typeof ApiAdminPlatformUsersUserIdStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/events/me/registrations/$registrationId/ticket': {
@@ -2488,6 +2877,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   BagDesignRoute: BagDesignRoute,
+  BillingRoute: BillingRoute,
   ContactRoute: ContactRoute,
   DiscoverRoute: DiscoverRoute,
   PrivacyRoute: PrivacyRoute,
@@ -2502,23 +2892,29 @@ const rootRouteChildren: RootRouteChildren = {
   WardrobeRoute: WardrobeRoute,
   AdminActivityRoute: AdminActivityRoute,
   AdminOrganizersRoute: AdminOrganizersRoute,
+  AdminPricingRoute: AdminPricingRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminStylesRoute: AdminStylesRoute,
   EventsSubmitRoute: EventsSubmitRoute,
   OrganizersSlugRoute: OrganizersSlugRoute,
   ProductHandleRoute: ProductHandleRoute,
   AdminIndexRoute: AdminIndexRoute,
   EventsIndexRoute: EventsIndexRoute,
   AdminEventsEventIdRoute: AdminEventsEventIdRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   ApiAdminActivityRoute: ApiAdminActivityRoute,
   ApiAdminCountsRoute: ApiAdminCountsRoute,
   ApiAdminOrganizersRoute: ApiAdminOrganizersRouteWithChildren,
   ApiAdminReportsRoute: ApiAdminReportsRouteWithChildren,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiAdminStaffRoute: ApiAdminStaffRouteWithChildren,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiBillingConfirmRoute: ApiBillingConfirmRoute,
   ApiEventsCitiesRoute: ApiEventsCitiesRoute,
   ApiOrganizerProfileRoute: ApiOrganizerProfileRoute,
   ApiOrganizersSlugRoute: ApiOrganizersSlugRoute,
+  ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
   ApiStudioDesignsRoute: ApiStudioDesignsRouteWithChildren,
   ApiStudioGenerateRoute: ApiStudioGenerateRoute,
   ApiTailorConsentsRoute: ApiTailorConsentsRouteWithChildren,
@@ -2527,11 +2923,16 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTailorTemplatesRoute: ApiTailorTemplatesRouteWithChildren,
   OrganizerEventsNewRoute: OrganizerEventsNewRoute,
   AdminEventsIndexRoute: AdminEventsIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
+  ApiBillingIndexRoute: ApiBillingIndexRoute,
   ApiEventsIndexRoute: ApiEventsIndexRoute,
   EventsSlugIndexRoute: EventsSlugIndexRoute,
   EventsMineIndexRoute: EventsMineIndexRoute,
   OrganizerEventsIndexRoute: OrganizerEventsIndexRoute,
   ApiAdminNotificationsDispatchRoute: ApiAdminNotificationsDispatchRoute,
+  ApiAdminPlatformOverviewRoute: ApiAdminPlatformOverviewRoute,
+  ApiAdminPlatformSettingsRoute: ApiAdminPlatformSettingsRoute,
+  ApiAdminPlatformUsageRoute: ApiAdminPlatformUsageRoute,
   ApiEventsSlugRegisterRoute: ApiEventsSlugRegisterRoute,
   ApiEventsSlugReportsRoute: ApiEventsSlugReportsRoute,
   ApiEventsSlugWaitlistRoute: ApiEventsSlugWaitlistRoute,
@@ -2551,6 +2952,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminEventsEventIdFeatureRoute: ApiAdminEventsEventIdFeatureRoute,
   ApiAdminEventsEventIdPublicationRoute: ApiAdminEventsEventIdPublicationRoute,
   ApiAdminEventsEventIdReviewRoute: ApiAdminEventsEventIdReviewRoute,
+  ApiAdminPlatformStylesStyleIdRoute: ApiAdminPlatformStylesStyleIdRoute,
   ApiEventsIdEventIdCoverRoute: ApiEventsIdEventIdCoverRoute,
   ApiOrganizerEventsEventIdAttendeesRoute:
     ApiOrganizerEventsEventIdAttendeesRouteWithChildren,
@@ -2563,7 +2965,15 @@ const rootRouteChildren: RootRouteChildren = {
     ApiOrganizerEventsEventIdWithdrawRoute,
   ApiTailorSharesIdRevokeRoute: ApiTailorSharesIdRevokeRoute,
   ApiAdminEventsEventIdIndexRoute: ApiAdminEventsEventIdIndexRoute,
+  ApiAdminPlatformStylesIndexRoute: ApiAdminPlatformStylesIndexRoute,
+  ApiAdminPlatformUsersIndexRoute: ApiAdminPlatformUsersIndexRoute,
   ApiOrganizerEventsEventIdIndexRoute: ApiOrganizerEventsEventIdIndexRoute,
+  ApiAdminPlatformUsersUserIdCreditsRoute:
+    ApiAdminPlatformUsersUserIdCreditsRoute,
+  ApiAdminPlatformUsersUserIdPlanRoute: ApiAdminPlatformUsersUserIdPlanRoute,
+  ApiAdminPlatformUsersUserIdStatusRoute:
+    ApiAdminPlatformUsersUserIdStatusRoute,
+  ApiAdminPlatformUsersUserIdIndexRoute: ApiAdminPlatformUsersUserIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

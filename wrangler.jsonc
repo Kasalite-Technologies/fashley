@@ -8,38 +8,43 @@
       "binding": "DB",
       "database_name": "fashley-tailor",
       "database_id": "70249e86-5820-4270-8fe1-27b91983185a",
-      "migrations_dir": "migrations/tailor"
-    }
+      "migrations_dir": "migrations/tailor",
+    },
   ],
   "r2_buckets": [
     {
       "binding": "TAILOR_MEDIA",
-      "bucket_name": "fashley-tailor-media"
-    }
+      "bucket_name": "fashley-tailor-media",
+    },
   ],
   "images": {
-    "binding": "IMAGES"
+    "binding": "IMAGES",
   },
   "secrets_store_secrets": [
     {
       "binding": "CLERK_SECRET_KEY",
       "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
-      "secret_name": "CLERK_SECRET_KEY"
+      "secret_name": "CLERK_SECRET_KEY",
     },
     {
       "binding": "META_API_KEY",
       "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
-      "secret_name": "META_API_KEY"
-    }
+      "secret_name": "META_API_KEY",
+    },
+    {
+      "binding": "OPENROUTER_API_KEY",
+      "store_id": "f1a49cc62eaa46cfa793e4de4ed2ec87",
+      "secret_name": "OPENROUTER_API_KEY",
+    },
   ],
   "workflows": [
     {
       "name": "fashley-tailor-jobs",
       "binding": "TAILOR_WORKFLOW",
       "class_name": "TailorWorkflow",
-      "script_name": "fashley-tailor-workflow"
-    }
-  ]
+      "script_name": "fashley-tailor-workflow",
+    },
+  ],
   // The companion Workflow Worker (workers/tailor-workflow) must be deployed
   // before dispatch succeeds. Clerk and Meta credentials are Worker secrets
   // (cf secrets), never vars in this file.

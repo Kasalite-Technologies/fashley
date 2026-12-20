@@ -22,33 +22,35 @@ export const Route = createFileRoute("/privacy")({
   }),
   component: () => (
     <InfoPage title="Privacy Policy">
-      <p>Last updated: 19 October 2026</p>
+      <p>Last updated: 19 December 2026</p>
       <section>
         <h2>Information we collect</h2>
         <p>
           We store your account details, including your email address. We also store images you
-          save, generated designs and your design choices. Coin balances and purchase records are
-          kept in your account. If you ask for shop notifications, we keep your email and the
-          section you selected. We may process technical information to run and protect the service.
+          save, generated designs and your design choices. Your plan, credit balance, usage and
+          payment records are kept in your account. If you ask for shop notifications, we keep your
+          email and the section you selected. We may process technical information to run and
+          protect the service.
         </p>
       </section>
       <section>
         <h2>How we use your information</h2>
         <p>
           We use your information to run your account and create designs from your fabric. It lets
-          us keep saved designs and process coin purchases. We also use it to answer support
-          requests and send shop availability emails you asked for. When you request a design, your
-          uploaded fabric photo goes to our AI provider for processing. Do not upload sensitive
-          information or images you do not have permission to use.
+          us keep saved designs, apply your plan and credits, and process payments. We also use it
+          to answer support requests and send shop availability emails you asked for. When you
+          request a design, your uploaded fabric photo goes to our AI provider for processing. Do
+          not upload sensitive information or images you do not have permission to use.
         </p>
       </section>
       <section>
         <h2>Storage and service providers</h2>
         <p>
-          Lovable Cloud handles Fashley accounts and private image storage. AI providers process
-          design requests. Paystack handles coin payments, and Shopify handles shop checkout. These
-          providers process the information they need to provide their services. This may happen
-          outside your country. Fashley does not store full payment card details.
+          Clerk handles sign-in. Cloudflare hosts Fashley and stores account data and private
+          images. OpenRouter sends design requests to the AI model that creates your designs.
+          Paystack processes payments, and Shopify handles shop checkout. These providers process
+          the information they need to provide their services. This may happen outside your country.
+          Fashley does not store card or Mobile Money details; Paystack handles them.
         </p>
       </section>
       <section>

@@ -20,6 +20,7 @@ export const AUTH_REDIRECTS = [
   "/events/mine",
   "/organizer/events",
   "/admin",
+  "/billing",
 ] as const;
 export type AuthRedirect = (typeof AUTH_REDIRECTS)[number];
 

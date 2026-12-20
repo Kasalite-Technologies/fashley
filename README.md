@@ -16,9 +16,9 @@ Fashley turns fabric photos into outfit, shoe and bag concepts. Upload a fabric 
 
 Outfit categories include dresses, skirt-and-blouse combinations, jumpsuits and men's sets. Shoes and bags have their own categories and hardware options.
 
-## How we use Meta
+## How we generate images
 
-Fashley uses **Muse Image 1.0 (`muse-image-1.0`)** through the Meta Model API. Each generation request includes the customer's fabric photo and a prompt assembled on the server from their selections and optional description.
+Fashley uses Google's **Nano Banana 3 (`google/gemini-nano-banana-3`)** through OpenRouter. Each generation request includes the customer's fabric photo and a prompt assembled on the server from their selections and optional description.
 
 The prompt gives concrete design instructions for the selected category and style, alongside instructions to retain the reference fabric's colours, motifs and pattern scale. Each image in a set receives a different design brief, giving the customer alternatives to compare. Requests run in parallel, and our server streams completed images to the browser.
 
@@ -32,7 +32,8 @@ These are generated concepts, not production patterns. Fabric details and garmen
 - Cloudflare D1 for application data
 - Private Cloudflare R2 storage for saved images
 - Clerk for authentication
-- Meta Model API for image generation
+- OpenRouter (Nano Banana 3) for image generation
+- Meta Model API for fabric segmentation and understanding
 
 ## Development
 

@@ -1,7 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/tanstack-react-start";
-import { Camera, Download, Expand, ImagePlus, Loader2 } from "lucide-react";
+import { Camera, Download, Expand, ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StudioShell } from "@/components/StudioShell";
@@ -20,6 +21,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DESIGN_OPTIONS, HARDWARE, type DesignKind } from "@/lib/design-options";
 import { prepareFabric, type FabricCheck } from "@/lib/fabric";
+import { useBillingApi, type BillingSummary } from "@/lib/billing/client/api";
+
+/** Generated images arrive as JPEG (Nano Banana) or PNG; read the type from the base64 magic bytes. */
+function imageExtension(b64: string): "jpg" | "png" | "webp" {
+  if (b64.startsWith("/9j/")) return "jpg";
+  if (b64.startsWith("UklGR")) return "webp";
+  return "png";
+}
+function toImageDataUrl(b64: string): string {
+  const ext = imageExtension(b64);
+  return `data:image/${ext === "jpg" ? "jpeg" : ext};base64,${b64}`;
+}
 
 const OCCASIONS = ["Everyday", "Work", "Church", "Wedding", "Party", "Formal event"];
 const KIND_ROUTES = {
@@ -40,6 +53,8 @@ interface Preferences {
 interface GeneratedImage {
   imageBase64: string;
   preferences: Preferences;
+  /** The design's name from the server's plan, e.g. "Kaba and slit". */
+  name?: string;
 }
 
 /* Pattern adapted from 21st.dev tag/toggle groups: the options are few
@@ -106,8 +121,29 @@ function SignedOutStudio({ kind }: { kind: DesignKind }) {
   );
 }
 
+/** What the next generation will use, in one short line under the button. */
+function usageLine(s: BillingSummary | undefined, count: number) {
+  if (!s) return "";
+  const u = s.usage;
+  if (u.tier === "free" && u.freeGenerationsLeft > 0)
+    return `${u.freeGenerationsLeft} free generation${u.freeGenerationsLeft === 1 ? "" : "s"} left`;
+  const included = u.tier === "pro" ? Math.min(count, u.proDesignsLeft) : 0;
+  const cost = (count - included) * u.creditsPerDesign;
+  if (cost === 0) return `Pro: ${u.proDesignsLeft} designs left this month`;
+  return `Uses ${cost} credit${cost === 1 ? "" : "s"} · you have ${u.creditsAvailable}`;
+}
+
 function Studio({ kind }: { kind: DesignKind }) {
   const { getToken } = useAuth();
+  const billingApi = useBillingApi();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const billing = useQuery({
+    queryKey: ["billing"],
+    queryFn: () => billingApi.summary(),
+    retry: false,
+  });
+  const maxDesigns = billing.data?.usage.maxDesigns ?? 2;
   const options = DESIGN_OPTIONS[kind];
   const [fabric, setFabric] = useState<FabricCheck | null>(null);
   const [category, setCategory] = useState(options.categories[0] ?? "");
@@ -115,7 +151,13 @@ function Studio({ kind }: { kind: DesignKind }) {
   const [occasion, setOccasion] = useState(OCCASIONS[0] ?? "Everyday");
   const [hardware, setHardware] = useState("Gold");
   const [notes, setNotes] = useState("");
-  const [count, setCount] = useState(3);
+  // Optional look the customer likes: the server uses its shape, never its colours.
+  const [inspiration, setInspiration] = useState<FabricCheck | null>(null);
+  const inspirationInput = useRef<HTMLInputElement>(null);
+  const [count, setCount] = useState(2);
+  useEffect(() => {
+    if (count > maxDesigns) setCount(maxDesigns);
+  }, [count, maxDesigns]);
   const [results, setResults] = useState<GeneratedImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
@@ -245,15 +287,22 @@ function Studio({ kind }: { kind: DesignKind }) {
     try {
       const preferences: Preferences = { kind, category, occasion, style, hardware, notes };
       const imageDataUrl = await readAsDataUrl(fabric.file);
+      const inspirationDataUrl = inspiration ? await readAsDataUrl(inspiration.file) : null;
       const res = await fetch("/api/studio/generate", {
         method: "POST",
         headers: await authHeaders(),
-        body: JSON.stringify({ imageDataUrl, preferences, count }),
+        body: JSON.stringify({ imageDataUrl, preferences, count, inspirationDataUrl }),
       });
       if (!res.ok || !res.body) {
         const payload = (await res.json().catch(() => null)) as {
-          error?: { message?: string };
+          error?: { code?: string; message?: string };
         } | null;
+        if (payload?.error?.code === "BUDGET_EXCEEDED") {
+          toast.error(payload.error.message ?? "You're out of credits.", {
+            action: { label: "Get credits", onClick: () => void navigate({ to: "/billing" }) },
+          });
+          return;
+        }
         throw new Error(payload?.error?.message ?? "Generation failed. Please try again.");
       }
       // NDJSON stream: append each design as the provider finishes it, so
@@ -267,12 +316,15 @@ function Studio({ kind }: { kind: DesignKind }) {
         if (!line.trim()) return;
         const parsed = JSON.parse(line) as {
           imageBase64?: string;
+          name?: string;
           warnings?: string[];
           error?: { message?: string };
         };
         if (parsed.imageBase64) {
           received += 1;
-          setResults((prev) => [...prev, { imageBase64: parsed.imageBase64!, preferences }]);
+          const image: GeneratedImage = { imageBase64: parsed.imageBase64, preferences };
+          if (parsed.name) image.name = parsed.name;
+          setResults((prev) => [...prev, image]);
         }
         for (const w of parsed.warnings ?? []) toast.warning(w);
         if (parsed.error?.message) streamError = parsed.error.message;
@@ -291,6 +343,7 @@ function Studio({ kind }: { kind: DesignKind }) {
       toast.error(e instanceof Error ? e.message : "Generation failed. Please try again.");
     } finally {
       setRunning(false);
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
     }
   }
 
@@ -321,8 +374,8 @@ function Studio({ kind }: { kind: DesignKind }) {
     const result = results[index];
     if (!result) return;
     const a = document.createElement("a");
-    a.href = `data:image/png;base64,${result.imageBase64}`;
-    a.download = `fashley-${kind}-design-${index + 1}.png`;
+    a.href = toImageDataUrl(result.imageBase64);
+    a.download = `fashley-${kind}-design-${index + 1}.${imageExtension(result.imageBase64)}`;
     a.click();
   }
 
@@ -457,11 +510,70 @@ function Studio({ kind }: { kind: DesignKind }) {
               />
             </div>
             <div className="space-y-1.5">
+              <p id="studio-inspiration" className="text-sm font-medium">
+                Inspiration photo (optional)
+              </p>
+              <p className="text-sm text-muted-foreground">
+                A look you like. We borrow its shape, not its colours.
+              </p>
+              <input
+                ref={inspirationInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                aria-labelledby="studio-inspiration"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  prepareFabric(file)
+                    .then((checked) => {
+                      if (inspiration) URL.revokeObjectURL(inspiration.previewUrl);
+                      setInspiration(checked);
+                    })
+                    .catch((error: unknown) =>
+                      toast.error(
+                        error instanceof Error ? error.message : "That photo couldn't be read.",
+                      ),
+                    );
+                }}
+              />
+              {inspiration ? (
+                <div className="flex items-center gap-3">
+                  <img
+                    src={inspiration.previewUrl}
+                    alt="Your inspiration photo"
+                    className="h-16 w-16 rounded-md object-cover"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      URL.revokeObjectURL(inspiration.previewUrl);
+                      setInspiration(null);
+                    }}
+                  >
+                    <X className="h-4 w-4" /> Remove
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => inspirationInput.current?.click()}
+                >
+                  <ImagePlus className="h-4 w-4" /> Add a photo
+                </Button>
+              )}
+            </div>
+            <div className="space-y-1.5">
               <p id="studio-count" className="text-sm font-medium">
                 How many designs
               </p>
               <div className="chip-group" role="group" aria-labelledby="studio-count">
-                {[2, 3, 4].map((n) => (
+                {Array.from({ length: maxDesigns }, (_, i) => i + 1).map((n) => (
                   <button
                     key={n}
                     type="button"
@@ -469,7 +581,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                     onClick={() => setCount(n)}
                     aria-pressed={count === n}
                   >
-                    {n} designs
+                    {n === 1 ? "1 design" : `${n} designs`}
                   </button>
                 ))}
               </div>
@@ -491,6 +603,14 @@ function Studio({ kind }: { kind: DesignKind }) {
             )}
           </Button>
           {!fabric && <p className="mt-2 text-sm text-muted-foreground">Upload a photo first.</p>}
+          {fabric && billing.data && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {usageLine(billing.data, count)} ·{" "}
+              <Link to="/billing" className="underline">
+                {billing.data.usage.tier === "pro" ? "Plan & credits" : "Go Pro"}
+              </Link>
+            </p>
+          )}
         </section>
 
         <section className="studio-canvas" aria-live="polite" aria-busy={running}>
@@ -529,7 +649,7 @@ function Studio({ kind }: { kind: DesignKind }) {
                   onClick={() => setLightboxIndex(i)}
                 >
                   <img
-                    src={`data:image/png;base64,${r.imageBase64}`}
+                    src={toImageDataUrl(r.imageBase64)}
                     alt={`Generated ${kind} design ${i + 1}`}
                     className="aspect-square w-full object-cover"
                   />
@@ -538,6 +658,9 @@ function Studio({ kind }: { kind: DesignKind }) {
                   </span>
                 </button>
                 <figcaption className="mt-2 text-sm text-muted-foreground">
+                  {r.name ? (
+                    <span className="block font-medium text-foreground">{r.name}</span>
+                  ) : null}
                   {r.preferences.category} · {r.preferences.style}
                 </figcaption>
                 <div className="mt-3 flex gap-2">
@@ -555,7 +678,7 @@ function Studio({ kind }: { kind: DesignKind }) {
             image={
               lightboxIndex !== null && results[lightboxIndex]
                 ? {
-                    src: `data:image/png;base64,${results[lightboxIndex].imageBase64}`,
+                    src: toImageDataUrl(results[lightboxIndex].imageBase64),
                     alt: `Generated ${kind} design ${lightboxIndex + 1}`,
                     caption: `${results[lightboxIndex].preferences.category} · ${results[lightboxIndex].preferences.style}`,
                   }

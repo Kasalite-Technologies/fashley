@@ -12,6 +12,7 @@ import { createR2MediaStore } from "@/lib/tailor/server/media";
 import { err } from "@/lib/tailor/server/errors";
 import type { EventsHttpDeps } from "./http";
 import type { EmailSender } from "./notifications";
+import { createOpenRouterUsageReader } from "@/lib/admin/server/admin";
 
 /**
  * Cloudflare wiring for events. Shares the D1/R2/Clerk adapters the studio
@@ -70,6 +71,9 @@ export function eventsDepsFromEnv(env: EventsWorkerEnv): EventsHttpDeps {
   }
   if (isR2Like(env.TAILOR_MEDIA)) {
     deps.media = createR2MediaStore(env.TAILOR_MEDIA);
+  }
+  if (env.OPENROUTER_API_KEY) {
+    deps.providerUsage = createOpenRouterUsageReader(secretResolver(env.OPENROUTER_API_KEY));
   }
   if (env.RESEND_API_KEY) {
     const from =

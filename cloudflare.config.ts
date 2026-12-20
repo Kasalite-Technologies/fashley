@@ -15,6 +15,7 @@ export default defineConfig({
     entrypoint: "./src/server.ts",
     domains: ["fashley.app", "www.fashley.app"],
     workersDev: true,
+    previewUrls: true,
     env: {
       DB: bindings.d1({
         id: "70249e86-5820-4270-8fe1-27b91983185a",
@@ -29,6 +30,10 @@ export default defineConfig({
       META_API_KEY: bindings.secretsStoreSecret({
         storeId: "f1a49cc62eaa46cfa793e4de4ed2ec87",
         secretName: "META_API_KEY",
+      }),
+      OPENROUTER_API_KEY: bindings.secretsStoreSecret({
+        storeId: "f1a49cc62eaa46cfa793e4de4ed2ec87",
+        secretName: "OPENROUTER_API_KEY",
       }),
       // Companion Workflow Worker (workers/tailor-workflow) must be deployed
       // before dispatch succeeds; until then job creation fails closed.

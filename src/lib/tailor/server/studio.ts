@@ -3,11 +3,17 @@ import { err, errorEnvelope, newId, newRequestId, notFound } from "./errors";
 import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
-import { buildDesignPrompt } from "@/lib/design-prompt.server";
+import { IMAGE_MODEL, IMAGE_MODEL_CATALOGUE, isImageModelId } from "./openrouter";
+import { DESIGN_CEILING } from "@/lib/admin/server/platform";
+import { claimGeneration, settleGeneration } from "@/lib/billing/server/billing";
+import { sniffMime } from "./media";
+import { renderDesignPrompt, type ReferenceRole } from "@/lib/design-prompt.server";
+import { completePlan, type DesignPlan } from "@/lib/design-planner.server";
+import { pickReferences, type PickedReference } from "@/lib/admin/server/styles";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
 
 /**
- * Design studio on the Cloudflare stack: Clerk-verified owner, Meta
+ * Design studio on the Cloudflare stack: Clerk-verified owner, OpenRouter
  * generation, private R2 image storage, D1 metadata. No coins, no legacy
  * accounts. Provider failures fail closed as PROVIDER_UNAVAILABLE.
  */
@@ -30,7 +36,13 @@ const generateSchema = z.object({
     .max(MAX_IMAGE_DATA_URL_CHARS)
     .regex(/^data:image\/(jpeg|png|webp);base64,/),
   preferences: preferencesSchema,
-  count: z.number().int().min(1).max(4),
+  count: z.number().int().min(1).max(DESIGN_CEILING.pro),
+  /** Optional photo of a look the customer likes: lends shape, never colour or print. */
+  inspirationDataUrl: z
+    .string()
+    .max(MAX_IMAGE_DATA_URL_CHARS)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/)
+    .nullish(),
 });
 
 const saveSchema = z.object({
@@ -77,15 +89,14 @@ function validatePreferences(p: Preferences): Preferences {
 
 function asGenerateResult(raw: unknown): MetaGenerateResult {
   if (typeof raw !== "object" || raw === null)
-    throw err("PROVIDER_UNAVAILABLE", "Meta provider is unavailable.");
+    throw err("PROVIDER_UNAVAILABLE", "Image provider is unavailable.");
   const rec = raw as Record<string, unknown>;
   if (typeof rec["imageBase64"] !== "string" || !rec["imageBase64"])
-    throw err("PROVIDER_UNAVAILABLE", "Meta provider is unavailable.");
+    throw err("PROVIDER_UNAVAILABLE", "Image provider is unavailable.");
   return {
     providerRequestId:
       typeof rec["providerRequestId"] === "string" ? rec["providerRequestId"] : null,
-    modelId:
-      typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : "muse-image-1.0",
+    modelId: typeof rec["modelId"] === "string" && rec["modelId"] ? rec["modelId"] : IMAGE_MODEL,
     imageBase64: rec["imageBase64"],
   };
 }
@@ -115,6 +126,25 @@ const toDesign = (r: StudioDesignRow) => ({
   createdAt: new Date(r.created_at).toISOString(),
 });
 
+/** The planner when configured, else the grid; never throws. */
+async function planDesigns(
+  deps: TailorHttpDeps,
+  prefs: Preferences,
+  count: number,
+  fabricDataUrl: string,
+  inspirationDataUrl: string | null,
+): Promise<DesignPlan> {
+  if (deps.planner) {
+    try {
+      const plan = await deps.planner({ prefs, count, fabricDataUrl, inspirationDataUrl });
+      if (plan.designs.length === count) return plan;
+    } catch {
+      /* fall through to the grid */
+    }
+  }
+  return completePlan(prefs, count, null);
+}
+
 export function createStudioHandlers() {
   const wrap = async (fn: () => Promise<Response>): Promise<Response> => {
     const requestId = newRequestId();
@@ -130,11 +160,15 @@ export function createStudioHandlers() {
     generate: (request: Request) =>
       wrap(async () => {
         const deps = resolveTailorHttpDeps();
-        await owner(deps, request);
+        const { db, userId } = await owner(deps, request);
         if (!deps.meta) throw err("FEATURE_UNAVAILABLE", "Generation is not configured.");
         const meta = deps.meta;
         const req = await body(request, generateSchema);
         const preferences = validatePreferences(req.preferences);
+        // Takes a free generation, Pro allowance or held credits before any
+        // image is requested; settled below once the designs are back.
+        const claim = await claimGeneration(db, userId, req.count);
+        const { tier, model } = claim;
         // Stream NDJSON: one line per finished design, then a done line.
         // The client renders each preview as it lands instead of waiting
         // for the slowest image in the batch.
@@ -145,29 +179,68 @@ export function createStudioHandlers() {
           async start(controller) {
             const send = (line: unknown) =>
               controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+            // Plan first: one distinct design per option, from the planner
+            // when it answers, else from the shuffled variation grid.
+            const inspiration = req.inspirationDataUrl ?? null;
+            const [plan, library] = await Promise.all([
+              planDesigns(deps, preferences, req.count, req.imageDataUrl, inspiration),
+              inspiration
+                ? Promise.resolve([] as PickedReference[])
+                : pickReferences(db, deps.media, preferences, req.count),
+            ]);
+            const api = isImageModelId(model) ? IMAGE_MODEL_CATALOGUE[model].api : "images";
             await Promise.allSettled(
-              Array.from({ length: req.count }, (_, i) =>
-                meta
+              plan.designs.map((spec, i) => {
+                const libraryRef = library[i % Math.max(library.length, 1)];
+                const reference: ReferenceRole = inspiration
+                  ? "inspiration"
+                  : libraryRef
+                    ? "library"
+                    : "none";
+                const referenceDataUrls = inspiration
+                  ? [inspiration]
+                  : libraryRef
+                    ? [libraryRef.dataUrl]
+                    : [];
+                return meta
                   .generateConcept({
-                    prompt: buildDesignPrompt({ ...preferences, variant: i }),
+                    prompt: renderDesignPrompt({
+                      prefs: preferences,
+                      spec,
+                      fabric: plan.fabric,
+                      reference,
+                      api,
+                    }),
                     imageDataUrl: req.imageDataUrl,
+                    referenceDataUrls,
+                    tier,
+                    model,
                   })
                   .then(asGenerateResult)
                   .then((result) => {
                     succeeded += 1;
-                    send({ imageBase64: result.imageBase64 });
+                    send({ imageBase64: result.imageBase64, name: spec.name });
                   })
                   .catch(() => {
                     failed += 1;
-                  }),
-              ),
+                  });
+              }),
             );
+            const { creditsCharged } = await settleGeneration(db, claim, succeeded);
             if (!succeeded) {
-              send({ error: { message: "Meta provider is unavailable." } });
+              send({ error: { message: "Image provider is unavailable." } });
             } else {
               send({
                 done: true,
-                warnings: failed > 0 ? ["Some previews could not be generated."] : [],
+                creditsCharged,
+                warnings:
+                  failed > 0
+                    ? [
+                        claim.creditsHeld > 0
+                          ? "Some previews could not be generated. You weren't charged for them."
+                          : "Some previews could not be generated.",
+                      ]
+                    : [],
               });
             }
             controller.close();
@@ -208,8 +281,10 @@ export function createStudioHandlers() {
         }
         if (!bytes.length || bytes.length > 12_000_000)
           throw err("INVALID_INPUT", "Image data could not be read.");
+        const mime = sniffMime(bytes);
+        if (!mime) throw err("INVALID_INPUT", "Image data could not be read.");
         const id = newId("sdg");
-        const objectKey = `studio/${userId}/${id}.png`;
+        const objectKey = `studio/${userId}/${id}.${mime.split("/")[1]}`;
         await deps.media.putPrivate(objectKey, bytes);
         const now = Date.now();
         await db
@@ -226,7 +301,7 @@ export function createStudioHandlers() {
             req.preferences.hardware,
             req.preferences.notes,
             objectKey,
-            "image/png",
+            mime,
             now,
           )
           .run();

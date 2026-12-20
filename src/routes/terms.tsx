@@ -7,13 +7,13 @@ export const Route = createFileRoute("/terms")({
       {
         name: "description",
         content:
-          "Read the terms for Fashley accounts and AI design ideas, including free images, coin payments and shop orders.",
+          "Read the terms for Fashley accounts and AI design ideas, including free generations, Fashley Pro, credits and payments.",
       },
       { property: "og:title", content: "Terms of Service | Fashley" },
       {
         property: "og:description",
         content:
-          "Read the terms for Fashley accounts and AI design ideas, including free images, coin payments and shop orders.",
+          "Read the terms for Fashley accounts and AI design ideas, including free generations, Fashley Pro, credits and payments.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/terms")({
   }),
   component: () => (
     <InfoPage title="Terms of Service">
-      <p>Last updated: 19 October 2026</p>
+      <p>Last updated: 19 December 2026</p>
       <section>
         <h2>Using Fashley</h2>
         <p>
@@ -51,21 +51,40 @@ export const Route = createFileRoute("/terms")({
         </p>
       </section>
       <section>
-        <h2>Free images and coins</h2>
+        <h2>Free generations</h2>
         <p>
-          Each account receives three free image generations. Each image counts separately. A batch
-          of two to four designs may use both free images and coins. We show the cost and deduction
-          before you generate. We show coin packages and prices before you buy. Coins can only be
-          used to generate Fashley designs. They are not cash and cannot be transferred or exchanged
-          for cash. Failed generations return the reserved free allowance or coins.
+          Each account includes three free design generations. Each generation can make up to two
+          designs. A generation only uses up a free one if at least one design is delivered.
+        </p>
+      </section>
+      <section>
+        <h2>Fashley Pro</h2>
+        <p>
+          Fashley Pro gives access to our higher-quality image model, up to three designs per
+          generation, and a monthly allowance of designs counted over the last 30 days. Pro is
+          bought in advance for one month (30 days) or one year (365 days). It does not renew
+          automatically: buying again extends your current Pro period. The allowance and prices are
+          shown on your Plan &amp; credits page before you pay.
+        </p>
+      </section>
+      <section>
+        <h2>Credits</h2>
+        <p>
+          Credits let you keep designing once your free generations or Pro allowance are used. A
+          design uses one credit on the free plan, and more on Pro because it uses the
+          higher-quality model; the exact number is shown before you generate. Credits are only
+          charged for designs that are delivered. Credits do not expire, can only be used for
+          Fashley designs, and are not cash. They cannot be transferred or exchanged for cash.
         </p>
       </section>
       <section>
         <h2>Payments and shop orders</h2>
         <p>
-          Paystack handles coin payments. Shopify handles shop checkout. When products are offered,
-          each order shows availability, delivery, shipping and return conditions. Contact us with
-          your payment reference if a payment fails, coins are missing or you need a refund. Your
+          Paystack processes payments for Fashley Pro and credits, by Mobile Money or card. Prices
+          are shown in Ghana cedis before you pay, and we add your purchase as soon as Paystack
+          confirms the payment. Shopify handles shop checkout; when products are offered, each order
+          shows availability, delivery, shipping and return conditions. If a payment fails, credits
+          or Pro are missing, or you need a refund, contact us with your payment reference. Your
           mandatory consumer rights are not affected.
         </p>
       </section>

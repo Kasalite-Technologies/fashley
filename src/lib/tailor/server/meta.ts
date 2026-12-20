@@ -12,12 +12,10 @@ export const FABRIC_SEGMENTATION_PROMPT =
 export const META_MODELS = {
   segment: "sam-3.1",
   understand: "muse-spark-1.3",
-  generate: "muse-image-1.0",
 } as const;
 export const META_PROMPT_VERSIONS = {
   segment: "sam-fabric-v2",
   understand: "fabric-understanding-v1",
-  generate: "concept-v3",
 } as const;
 
 export interface MetaSegmentInput {
@@ -48,7 +46,11 @@ const unavailable = () => err("PROVIDER_UNAVAILABLE", "Meta provider is unavaila
 const unavailableWith = (diagnostic: ProviderDiagnostic) =>
   errWithProviderDiagnostic("PROVIDER_UNAVAILABLE", "Meta provider is unavailable.", diagnostic);
 
-function diagnosticFromErrorBody(status: number, text: string, key: string): ProviderDiagnostic {
+export function diagnosticFromErrorBody(
+  status: number,
+  text: string,
+  key: string,
+): ProviderDiagnostic {
   let code: unknown = null;
   let message: unknown = null;
   try {
@@ -97,19 +99,6 @@ function extractOutputText(body: unknown): string | null {
       if (isRecord(part) && part["type"] === "output_text" && typeof part["text"] === "string")
         return part["text"];
     }
-  }
-  return null;
-}
-function extractImageBase64(body: unknown): string | null {
-  if (!isRecord(body) || !Array.isArray(body["output"])) return null;
-  for (const item of body["output"]) {
-    if (
-      isRecord(item) &&
-      item["type"] === "image_generation_call" &&
-      typeof item["result"] === "string" &&
-      item["result"]
-    )
-      return item["result"];
   }
   return null;
 }
@@ -213,24 +202,9 @@ export function createMetaAdapter(
       if (outputText === null) throw unparseable(status);
       return { providerRequestId: providerRequestId(body), outputText };
     },
-    async generateConcept(input: unknown): Promise<MetaGenerateResult> {
-      if (!isRecord(input)) throw unavailable();
-      const prompt = requiredText(input["prompt"]);
-      const imageDataUrl =
-        input["imageDataUrl"] === undefined || input["imageDataUrl"] === null
-          ? undefined
-          : requiredText(input["imageDataUrl"]);
-      const { body, status } = await post({
-        model: META_MODELS.generate,
-        input: imageDataUrl ? messageInput(prompt, imageDataUrl) : prompt,
-      });
-      const imageBase64 = extractImageBase64(body);
-      if (!imageBase64) throw unparseable(status);
-      return {
-        providerRequestId: providerRequestId(body),
-        modelId: META_MODELS.generate,
-        imageBase64,
-      };
+    // Concept images are generated through OpenRouter (see ./openrouter).
+    async generateConcept(): Promise<never> {
+      throw unavailable();
     },
     async assembleBrief(): Promise<never> {
       throw unavailable();

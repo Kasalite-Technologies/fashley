@@ -44,7 +44,7 @@ const previews: Record<DesignKind, Preview> = {
     steps: [
       ["Photograph your fabric", "Lay the cloth flat in good light and take one clear photo."],
       ["Pick a cut and occasion", "Choose a style, such as kaba and slit or a short dress."],
-      ["Compare the outfits", "See up to four outfits and save the one you like."],
+      ["Compare the outfits", "See up to two outfits and save the one you like."],
     ],
   },
   shoes: {

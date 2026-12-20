@@ -96,6 +96,9 @@ export async function createTestDb(): Promise<{
     "0005_studio_designs.sql",
     "0006_events.sql",
     "0007_event_report_rate_limits.sql",
+    "0008_admin_platform.sql",
+    "0009_payments.sql",
+    "0010_style_references.sql",
   ];
   for (const file of files) {
     const sql = readFileSync(join(process.cwd(), "migrations", "tailor", file), "utf8");

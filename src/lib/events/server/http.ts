@@ -71,12 +71,31 @@ import {
   type OrganizerRow,
 } from "./store";
 import { newId } from "@/lib/tailor/server/errors";
+import {
+  adjustCredits,
+  adjustCreditsSchema,
+  adminOverview,
+  adminSettings,
+  listUsers,
+  overviewQuerySchema,
+  setPlanSchema,
+  setStatusSchema,
+  setUserPlan,
+  setUserStatus,
+  updateSettings,
+  updateSettingsSchema,
+  userDetail,
+  userListQuerySchema,
+  type ProviderUsage,
+} from "@/lib/admin/server/admin";
 
 export interface EventsHttpDeps {
   db?: Db;
   verifier?: (request: Request) => Promise<VerifiedActor | null>;
   media?: MediaStore;
   email?: EmailSender;
+  /** Live OpenRouter key usage for the admin overview. */
+  providerUsage?: () => Promise<ProviderUsage>;
 }
 
 let registered: EventsHttpDeps | undefined;
@@ -734,6 +753,67 @@ export function createEventsHandlers(deps: EventsHttpDeps = resolveEventsHttpDep
       wrap(async () => {
         const { db, staff: actor } = await platformAdmin(request);
         return { status: 200, data: await revokeStaffRole(db, actor, grantId) };
+      }),
+
+    // ---- Platform admin (analytics, users, plans, settings) ----
+
+    platformOverview: (request: Request) =>
+      wrap(async () => {
+        const { db } = await platformAdmin(request);
+        return { status: 200, data: await adminOverview(db, query(request, overviewQuerySchema)) };
+      }),
+
+    platformProviderUsage: (request: Request) =>
+      wrap(async () => {
+        await platformAdmin(request);
+        if (!deps.providerUsage) throw err("FEATURE_UNAVAILABLE", "OpenRouter is not configured.");
+        return { status: 200, data: await deps.providerUsage() };
+      }),
+
+    platformUsers: (request: Request) =>
+      wrap(async () => {
+        const { db } = await platformAdmin(request);
+        return { status: 200, data: await listUsers(db, query(request, userListQuerySchema)) };
+      }),
+
+    platformUser: (request: Request, userId: string) =>
+      wrap(async () => {
+        const { db } = await platformAdmin(request);
+        return { status: 200, data: await userDetail(db, userId) };
+      }),
+
+    platformSetPlan: (request: Request, userId: string) =>
+      wrap(async () => {
+        const { db, staff: actor } = await platformAdmin(request);
+        const body = await parse(request, setPlanSchema);
+        return { status: 200, data: await setUserPlan(db, actor, userId, body) };
+      }),
+
+    platformAdjustCredits: (request: Request, userId: string) =>
+      wrap(async () => {
+        const { db, staff: actor } = await platformAdmin(request);
+        const body = await parse(request, adjustCreditsSchema);
+        return { status: 200, data: await adjustCredits(db, actor, userId, body) };
+      }),
+
+    platformSetStatus: (request: Request, userId: string) =>
+      wrap(async () => {
+        const { db, staff: actor } = await platformAdmin(request);
+        const body = await parse(request, setStatusSchema);
+        return { status: 200, data: await setUserStatus(db, actor, userId, body) };
+      }),
+
+    platformSettings: (request: Request) =>
+      wrap(async () => {
+        const { db } = await platformAdmin(request);
+        return { status: 200, data: await adminSettings(db) };
+      }),
+
+    platformUpdateSettings: (request: Request) =>
+      wrap(async () => {
+        const { db, staff: actor } = await platformAdmin(request);
+        const body = await parse(request, updateSettingsSchema);
+        return { status: 200, data: await updateSettings(db, actor, body) };
       }),
 
     dispatchNotifications: (request: Request) =>

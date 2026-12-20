@@ -58,22 +58,13 @@ describe("createMetaAdapter", () => {
     expect(JSON.parse(String(calls[0]!.init!.body)).model).toBe("muse-spark-1.3");
   });
 
-  it("parses generation image_generation_call result", async () => {
-    const { calls, fetchFn } = fakeFetch({
-      id: "req_gen",
-      output: [{ type: "image_generation_call", result: "aGVsbG8=" }],
-    });
+  it("does not generate images (generation moved to OpenRouter)", async () => {
+    const { calls, fetchFn } = fakeFetch({ id: "x" });
     const meta = createMetaAdapter(key, fetchFn);
-    const result = (await meta.generateConcept({
-      prompt: "a dress",
-      imageDataUrl: "data:image/png;base64,AAA",
-    })) as { providerRequestId: string | null; modelId: string; imageBase64: string };
-    expect(result).toEqual({
-      providerRequestId: "req_gen",
-      modelId: "muse-image-1.0",
-      imageBase64: "aGVsbG8=",
+    await expect(meta.generateConcept({ prompt: "a dress" })).rejects.toMatchObject({
+      code: "PROVIDER_UNAVAILABLE",
     });
-    expect(JSON.parse(String(calls[0]!.init!.body)).model).toBe("muse-image-1.0");
+    expect(calls).toHaveLength(0);
   });
 
   it.each([401, 403])(
