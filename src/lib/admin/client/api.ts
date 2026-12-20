@@ -9,6 +9,8 @@ import type {
   userDetail,
 } from "@/lib/admin/server/admin";
 import type { GenerationSettings, PricingSettings } from "@/lib/admin/server/platform";
+import type { CreateReferenceInput, StyleReference } from "@/lib/admin/server/styles";
+export type { StyleReference };
 
 export type AdminOverview = Awaited<ReturnType<typeof adminOverview>>;
 export type AdminSettings = Awaited<ReturnType<typeof adminSettings>>;
@@ -34,6 +36,17 @@ function qs(params: object) {
 
 const base = "/api/admin/platform";
 const user = (id: string) => `${base}/users/${encodeURIComponent(id)}`;
+
+const style = (id: string) => `${base}/styles/${encodeURIComponent(id)}`;
+
+export const styleApi = {
+  list: () => call<StyleReference[]>(`${base}/styles`),
+  create: (input: CreateReferenceInput) =>
+    call<StyleReference>(`${base}/styles`, { method: "POST", body: input }),
+  update: (id: string, input: { active?: boolean; label?: string }) =>
+    call<StyleReference>(style(id), { method: "PATCH", body: input }),
+  remove: (id: string) => call<{ deleted: true }>(style(id), { method: "DELETE" }),
+};
 
 export const adminApi = {
   overview: (days: number) => call<AdminOverview>(`${base}/overview${qs({ days })}`),

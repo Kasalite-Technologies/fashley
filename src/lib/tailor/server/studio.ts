@@ -3,11 +3,13 @@ import { err, errorEnvelope, newId, newRequestId, notFound } from "./errors";
 import { ensureLocalUser, type VerifiedActor } from "./identity";
 import { resolveTailorHttpDeps, type TailorHttpDeps } from "./http";
 import { base64ToBytes, type MetaGenerateResult } from "./meta";
-import { IMAGE_MODEL } from "./openrouter";
+import { IMAGE_MODEL, IMAGE_MODEL_CATALOGUE, isImageModelId } from "./openrouter";
 import { DESIGN_CEILING } from "@/lib/admin/server/platform";
 import { claimGeneration, settleGeneration } from "@/lib/billing/server/billing";
 import { sniffMime } from "./media";
-import { buildDesignPrompt } from "@/lib/design-prompt.server";
+import { renderDesignPrompt, type ReferenceRole } from "@/lib/design-prompt.server";
+import { completePlan, type DesignPlan } from "@/lib/design-planner.server";
+import { pickReferences, type PickedReference } from "@/lib/admin/server/styles";
 import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
 
 /**
@@ -35,6 +37,12 @@ const generateSchema = z.object({
     .regex(/^data:image\/(jpeg|png|webp);base64,/),
   preferences: preferencesSchema,
   count: z.number().int().min(1).max(DESIGN_CEILING.pro),
+  /** Optional photo of a look the customer likes: lends shape, never colour or print. */
+  inspirationDataUrl: z
+    .string()
+    .max(MAX_IMAGE_DATA_URL_CHARS)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/)
+    .nullish(),
 });
 
 const saveSchema = z.object({
@@ -118,6 +126,25 @@ const toDesign = (r: StudioDesignRow) => ({
   createdAt: new Date(r.created_at).toISOString(),
 });
 
+/** The planner when configured, else the grid; never throws. */
+async function planDesigns(
+  deps: TailorHttpDeps,
+  prefs: Preferences,
+  count: number,
+  fabricDataUrl: string,
+  inspirationDataUrl: string | null,
+): Promise<DesignPlan> {
+  if (deps.planner) {
+    try {
+      const plan = await deps.planner({ prefs, count, fabricDataUrl, inspirationDataUrl });
+      if (plan.designs.length === count) return plan;
+    } catch {
+      /* fall through to the grid */
+    }
+  }
+  return completePlan(prefs, count, null);
+}
+
 export function createStudioHandlers() {
   const wrap = async (fn: () => Promise<Response>): Promise<Response> => {
     const requestId = newRequestId();
@@ -152,24 +179,52 @@ export function createStudioHandlers() {
           async start(controller) {
             const send = (line: unknown) =>
               controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+            // Plan first: one distinct design per option, from the planner
+            // when it answers, else from the shuffled variation grid.
+            const inspiration = req.inspirationDataUrl ?? null;
+            const [plan, library] = await Promise.all([
+              planDesigns(deps, preferences, req.count, req.imageDataUrl, inspiration),
+              inspiration
+                ? Promise.resolve([] as PickedReference[])
+                : pickReferences(db, deps.media, preferences, req.count),
+            ]);
+            const api = isImageModelId(model) ? IMAGE_MODEL_CATALOGUE[model].api : "images";
             await Promise.allSettled(
-              Array.from({ length: req.count }, (_, i) =>
-                meta
+              plan.designs.map((spec, i) => {
+                const libraryRef = library[i % Math.max(library.length, 1)];
+                const reference: ReferenceRole = inspiration
+                  ? "inspiration"
+                  : libraryRef
+                    ? "library"
+                    : "none";
+                const referenceDataUrls = inspiration
+                  ? [inspiration]
+                  : libraryRef
+                    ? [libraryRef.dataUrl]
+                    : [];
+                return meta
                   .generateConcept({
-                    prompt: buildDesignPrompt({ ...preferences, variant: i }),
+                    prompt: renderDesignPrompt({
+                      prefs: preferences,
+                      spec,
+                      fabric: plan.fabric,
+                      reference,
+                      api,
+                    }),
                     imageDataUrl: req.imageDataUrl,
+                    referenceDataUrls,
                     tier,
                     model,
                   })
                   .then(asGenerateResult)
                   .then((result) => {
                     succeeded += 1;
-                    send({ imageBase64: result.imageBase64 });
+                    send({ imageBase64: result.imageBase64, name: spec.name });
                   })
                   .catch(() => {
                     failed += 1;
-                  }),
-              ),
+                  });
+              }),
             );
             const { creditsCharged } = await settleGeneration(db, claim, succeeded);
             if (!succeeded) {

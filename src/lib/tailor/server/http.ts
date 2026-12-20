@@ -1,3 +1,4 @@
+import type { DesignPlanner } from "@/lib/design-planner.server";
 import type { Db } from "./db";
 import type { PaystackClient } from "@/lib/billing/server/paystack";
 import { TailorError, errorEnvelope, err, newRequestId } from "./errors";
@@ -81,6 +82,8 @@ export interface TailorHttpDeps {
   cropper?: ImageCropper;
   /** Paystack checkout/verify; absent until PAYSTACK_SECRET_KEY is bound. */
   paystack?: PaystackClient;
+  /** Studio design planner (OpenRouter vision text model); absent without a key. */
+  planner?: DesignPlanner;
 }
 let registered: TailorHttpDeps | undefined;
 export function setTailorHttpDeps(deps: TailorHttpDeps | undefined) {

@@ -1,25 +1,59 @@
 import type { DesignKind } from "./design-options";
 
-/* Structured prompt system for muse-image-1.0, rebuilt from published
-   fashion-generation practice (Meta's image prompt guide: subject, action,
-   style, background, colour, framing, mood, most important first; The
-   Fabricant's prompt framework: aesthetic, subject and pose, outfit
-   construction, environment, lighting, camera; The New Black's
-   fabric-to-garment flow: describe the garment and the model, keep the
-   fabric constant and true to the swatch).
+/* Studio prompt system, v4.
  *
- * The old prompt passed the UI labels through almost raw ("Style:
- * Elegant."), so the model had to guess what each word should look like
- * and produced weak, inconsistent designs. Here every label the customer
- * picks is translated server-side into concrete visual language:
- *   1. fabric fidelity   (the uploaded material, reproduced exactly)
- *   2. garment brief     (per-category construction + per-variant design)
- *   3. style definition  (what the style word means visually)
- *   4. occasion styling  (how the look is finished for the occasion)
- *   5. model and pose    (outfits) or product presentation (shoes, bags)
- *   6. photography spec  (framing, lighting, backdrop)
- *   7. avoid list        (the failure modes image models fall into)
- * Prompts stay server-side; the client only sends the preference labels. */
+ * What was wrong with v3: every option in a set shared one long prompt and
+ * differed by a single clause (the garment shape), the variant list was the
+ * same for every customer, and the style paragraph told the model to
+ * override that one clause. The model weighed the shared text and returned
+ * near-identical looks.
+ *
+ * v4 works in two layers:
+ *   1. A design plan: one DesignSpec per option. The planner (a vision text
+ *      model, see design-planner.server.ts) writes it from the fabric and
+ *      the customer's choices. If the planner is unavailable, a shuffled
+ *      variation grid writes it instead. Either way each option differs in
+ *      silhouette, neckline, sleeves and length (or shape and details for
+ *      shoes and bags), and in pose and setting.
+ *   2. A renderer per model API. Chat models (Nano Banana) get plain
+ *      sentences with every image's role named, the way Google's guide
+ *      recommends; Images API models (Muse) get a shorter ordered prompt.
+ *
+ * Reference images: image 1 is always the customer's material. An optional
+ * image 2 is a shape reference (the admin style library or the customer's
+ * own inspiration photo): it lends silhouette and construction only, never
+ * its colours, print, person or background.
+ *
+ * Prompts stay server-side; the client only sends preference labels. */
+
+export const PROMPT_VERSION = "studio-v4";
+
+export interface DesignPreferences {
+  kind: DesignKind;
+  category: string;
+  occasion: string;
+  style: string;
+  hardware: string;
+  notes: string;
+}
+
+/** One planned option. Every field is a short phrase of visual language. */
+export interface DesignSpec {
+  /** A short name for the option, e.g. "Off-shoulder mermaid gown". */
+  name: string;
+  /** Construction: silhouette, neckline, sleeves, length (or shape for products). */
+  garment: string;
+  /** The one or two details that make this option its own. */
+  details: string;
+  /** Finishing: accessories, hair, shoes (or styling props for products). */
+  styling: string;
+  /** Pose (outfits) or camera angle (products). */
+  pose: string;
+  /** Background and light. */
+  setting: string;
+}
+
+export type ReferenceRole = "none" | "library" | "inspiration";
 
 export const FABRIC_FIDELITY_BLOCK =
   "The uploaded photo shows the exact fabric this design must be made from. Reproduce its colours, motif shapes, pattern repeat and texture faithfully across the whole design: do not recolour, simplify, invert or replace the print, do not invent a different fabric, and keep the pattern at a realistic garment scale, following seams and curves naturally.";
@@ -27,257 +61,528 @@ export const FABRIC_FIDELITY_BLOCK =
 export const AVOID_BLOCK =
   "Avoid: distorted hands, feet or faces, extra fingers or limbs, warped or melted pattern, blurry or low-detail fabric, text, logos, watermarks, a second person, cropped head or feet, and the fabric shown only as a flat swatch in the background.";
 
-const PHOTO_BLOCK_OUTFIT =
-  "Photorealistic editorial studio photograph, full-body vertical framing, eye-level camera, whole outfit visible from head to toe with shoes in frame, soft diffused studio lighting, plain warm-grey backdrop, sharp focus, true colours.";
+/* ---------- Style and occasion language ---------- */
 
-const PHOTO_BLOCK_PRODUCT =
-  "Photorealistic studio product photograph, three-quarter view, the whole product in frame and sharply detailed, soft diffused lighting with a soft shadow, plain warm-grey backdrop, true colours.";
-
-/* What each outfit style word means visually. Written as garment language
-   (silhouette, fit, finish), not mood words, so the model can draw it. */
-const OUTFIT_STYLES: Record<string, string> = {
-  Elegant:
-    "refined and graceful: fluid drape, a clean neckline, a defined waist, immaculate finishing and understated jewellery",
-  "Modern minimal":
-    "clean architectural lines, an uncluttered silhouette, neat tailoring, no ruffles or excess volume, restrained details",
-  "Bold & dramatic":
-    "a statement silhouette with exaggerated volume, dramatic sleeves or layered tiers, strong presence and editorial confidence",
-  Romantic:
-    "soft and feminine: gentle gathers, a flowing skirt, a delicate neckline and light movement through the fabric",
-  Traditional:
-    "classic West African tailoring: structured, modest proportions, rich celebratory finish, the print worn head to toe with pride",
+/* What each style word means visually, as garment language. */
+export const STYLE_LANGUAGE: Record<DesignKind, Record<string, string>> = {
+  outfits: {
+    Elegant:
+      "refined and graceful: fluid drape, clean finishing, a defined waist and understated jewellery",
+    "Modern minimal":
+      "clean architectural lines, an uncluttered silhouette, neat tailoring and restrained details",
+    "Bold & dramatic":
+      "a statement silhouette with exaggerated volume, dramatic sleeves or tiers and editorial confidence",
+    Romantic:
+      "soft and feminine: gentle gathers, flowing movement, delicate necklines and light details",
+    Traditional:
+      "classic West African tailoring: structured, modest proportions and a rich celebratory finish, the print worn with pride",
+  },
+  shoes: {
+    Sporty: "athletic: cushioned sole, breathable panels, dynamic lines",
+    Dress: "polished and formal: sleek lines and a refined finish",
+    Casual: "relaxed everyday: comfortable proportions and an easy finish",
+    Minimal: "clean and pared back: smooth surfaces and quiet detailing",
+    Statement: "bold and eye-catching: a sculptural shape or oversized detail",
+  },
+  bags: {
+    Elegant: "refined and polished: structured shape and graceful proportions",
+    Minimal: "clean and pared back: smooth surfaces and minimal hardware",
+    Everyday: "practical and easy: roomy, comfortable to carry, durable finish",
+    Statement: "bold and eye-catching: a sculptural shape or oversized hardware",
+    Vintage: "classic retro character: structured silhouette, frame or kiss-lock closure",
+  },
 };
 
-const SHOE_STYLES: Record<string, string> = {
-  Sporty:
-    "athletic styling: cushioned sole, breathable panels, dynamic lines, a ready-to-move feel",
-  Dress:
-    "polished and formal: sleek lines, refined finish, smart enough for a suit or an evening look",
-  Casual: "relaxed everyday styling: comfortable proportions, easy finish, worn-in ease",
-  Minimal: "clean and pared back: smooth surfaces, no fuss, quiet detailing",
-  Statement:
-    "bold and eye-catching: sculptural shape or oversized detail that carries the whole outfit",
-};
-
-const BAG_STYLES: Record<string, string> = {
-  Elegant: "refined and polished: structured shape, graceful proportions, jewellery-like hardware",
-  Minimal: "clean and pared back: smooth surfaces, hidden or minimal hardware, quiet luxury finish",
-  Everyday: "practical and easy: roomy, comfortable to carry, durable finish for daily use",
-  Statement:
-    "bold and eye-catching: sculptural shape or oversized hardware that carries the whole outfit",
-  Vintage:
-    "classic retro character: structured silhouette, kiss-lock or frame closure, nostalgic finish",
-};
-
-/* Per-category garment briefs. Each variant is a genuinely different
-   design of the same category (neckline, sleeves, cut, length), so a set
-   of three or four results explores real options instead of re-rolling
-   the same adjectives. */
-const OUTFIT_BRIEFS: Record<string, string[]> = {
-  Dress: [
-    "an A-line midi dress with a scoop neckline, short puff sleeves and a fitted waist",
-    "a wrap dress with a V-neckline, three-quarter sleeves and a flowing knee-length skirt",
-    "a fit-and-flare dress with a sweetheart neckline, full sleeves and a full skirt with movement",
-    "a straight column dress with a high neckline, sleeveless, falling in a clean floor-length line",
-  ],
-  "Skirt & blouse": [
-    "a fitted peplum blouse with a high-waist pencil skirt",
-    "a long-sleeve blouse with a flowing tiered maxi skirt",
-    "a neat tailored blouse with an A-line midi skirt",
-    "a blouse with a high collar and a wrapped floor-length skirt",
-  ],
-  "Two-piece set": [
-    "a matching tailored top and wide-leg trousers set",
-    "a co-ord blouse and flowing palazzo trousers set",
-    "a structured cropped jacket top with a matching pencil skirt",
-    "a relaxed shirt and easy straight trousers co-ord set",
-  ],
-  "Casual wear": [
-    "a relaxed shirt dress with short sleeves and an easy, comfortable fit",
-    "a loose two-piece of an easy shirt and comfortable trousers",
-    "a simple sleeveless sundress with a gently gathered skirt",
-    "a relaxed jumpsuit with a soft waist tie in the same fabric",
-  ],
-  "Occasion gown": [
-    "a floor-length fitted gown with a defined waist and a sweeping skirt",
-    "a gown with long sleeves and a flowing train",
-    "a mermaid gown with a structured bodice and a flared hem",
-    "a ballgown silhouette with a full layered skirt",
-  ],
-  Jumpsuit: [
-    "a tailored wide-leg jumpsuit with a fitted bodice",
-    "a relaxed jumpsuit with a wrap top and tapered legs",
-    "a sleeveless jumpsuit with a defined self-fabric waist tie",
-    "a jumpsuit with full sleeves and palazzo legs",
-  ],
-  "Men's two-piece": [
-    "a tailored short-sleeve shirt with matching straight trousers",
-    "a long-sleeve senator-style tunic top with matching trousers",
-    "a structured shirt with a chest pocket and tapered trousers",
-    "a relaxed camp-collar shirt with wide-leg trousers",
-  ],
-  "Men's shirt & trousers": [
-    "a short-sleeve button-up shirt with tailored trousers",
-    "a long-sleeve shirt with a mandarin collar and straight trousers",
-    "a relaxed overshirt-style shirt with pleated trousers",
-    "a fitted shirt with neat cuff detailing and slim trousers",
-  ],
-  "Men's traditional set": [
-    "a flowing agbada-inspired wide-sleeve robe over a matching tunic and trousers",
-    "a classic long buba tunic with matching sokoto trousers",
-    "a grand boubou with wide sleeves over a matching inner set",
-    "a tailored traditional tunic with a neat placket and matching trousers",
-  ],
-};
-
-const SHOE_BRIEFS: Record<string, string[]> = {
-  Sneaker: [
-    "a low-top lace-up sneaker with a padded collar and a flat rubber sole",
-    "a chunky-sole sneaker with layered panels and sporty lacing",
-    "a sleek minimal sneaker with a slim profile and clean toe",
-    "a high-top sneaker with a supportive ankle collar",
-  ],
-  Casual: [
-    "a casual lace-up shoe with a flexible sole and rounded toe",
-    "a relaxed slip-on casual shoe with a cushioned sole",
-    "a casual suede-look shoe with contrast stitching",
-    "an easy everyday walk shoe with a low profile and soft lining",
-  ],
-  Boot: [
-    "an ankle boot with a sturdy sole and neat lacing",
-    "a Chelsea boot with elastic side panels and a low stacked heel",
-    "a lace-up boot with a chunky tread sole",
-    "a sleek heeled ankle boot with a pointed toe",
-  ],
-  Heels: [
-    "an elegant high-heel pump with a pointed toe and slim heel",
-    "a strappy heeled sandal with a stiletto heel",
-    "a block-heel shoe with an ankle strap, elegant and steady",
-    "a heeled mule with a sculpted heel",
-  ],
-  Derby: [
-    "a classic derby shoe with open lacing, a rounded toe and a low stacked heel",
-    "a polished derby shoe with brogue-style perforated detailing",
-    "a contemporary derby shoe on a chunky sole",
-    "a suede derby shoe with neat stitching and a clean silhouette",
-  ],
-  Loafer: [
-    "a slip-on loafer with an apron toe and a low heel",
-    "a penny loafer with a classic strap detail",
-    "a chunky-sole loafer with a modern profile",
-    "a soft unstructured loafer with a flexible sole",
-  ],
-  Sandal: [
-    "a flat sandal with wide straps and a cushioned sole",
-    "a strappy sandal with a low block heel",
-    "a slide sandal with a single broad strap",
-    "a gladiator-style sandal with fine straps",
-  ],
-};
-
-const BAG_BRIEFS: Record<string, string[]> = {
-  Tote: [
-    "a roomy tote bag with double handles and a structured base",
-    "a soft shopper tote with long shoulder straps",
-    "a structured tote with a centre divider and neat topstitching",
-    "an oversized tote with a relaxed, slouchy body",
-  ],
-  "Top-handle": [
-    "a structured top-handle bag with a flap closure",
-    "a lady-like top-handle bag with a rounded body and short handle",
-    "a boxy top-handle bag with sharp, tailored lines",
-    "a top-handle bag with a detachable shoulder strap",
-  ],
-  Crossbody: [
-    "a compact crossbody bag with an adjustable strap and flap closure",
-    "a camera-style crossbody bag with a zip top",
-    "a saddle-shaped crossbody bag with a curved flap",
-    "a small crossbody bag with a chain-and-fabric strap",
-  ],
-  Clutch: [
-    "a slim envelope clutch with a flap closure",
-    "a boxy minaudière clutch with a frame closure",
-    "a soft pouch clutch with a gathered top",
-    "an oversized day clutch with clean folded lines",
-  ],
-  "Shoulder bag": [
-    "a classic shoulder bag with a single strap and flap closure",
-    "a crescent hobo shoulder bag with a slouchy body",
-    "a baguette shoulder bag with a short strap",
-    "a structured shoulder bag with a chain strap",
-  ],
-  Backpack: [
-    "a compact backpack with a flap top and front pocket",
-    "a sleek zip-top backpack with clean lines",
-    "a drawstring backpack with a buckled flap",
-    "a structured mini backpack with top handle",
-  ],
-};
-
-/* How the look is finished for the occasion. Styling cues, kept light so
-   they support the garment instead of redesigning it. */
-const OCCASION_STYLING: Record<string, string> = {
+export const OCCASION_STYLING: Record<string, string> = {
   Everyday: "easy daytime styling, natural grooming and simple footwear",
   Work: "polished professional styling, neat hair, closed shoes and minimal jewellery",
-  Church: "respectful, polished styling with refined accessories",
-  Wedding: "celebratory guest styling, refined accessories and a dressed-up finish",
+  Church: "respectful, polished styling with refined accessories and a modest finish",
+  Wedding: "celebratory guest styling, a gele or elegant hair, refined accessories",
   Party: "festive styling with statement earrings and heeled sandals",
   "Formal event": "formal polish, refined accessories and elegant heels",
 };
 
-function pick<T>(table: Record<string, T>, key: string, fallback: T): T {
-  return table[key] ?? fallback;
+/* ---------- Variation grid (fallback planner) ---------- */
+
+/* Silhouettes per outfit category. Each entry is a whole garment shape;
+   necklines, sleeves, lengths and details are combined with it below. */
+const OUTFIT_SILHOUETTES: Record<string, string[]> = {
+  Dress: [
+    "an A-line dress",
+    "a wrap dress",
+    "a fit-and-flare dress",
+    "a straight column dress",
+    "a mermaid dress",
+    "a shirt dress with a self-fabric belt",
+    "a peplum dress",
+    "a tiered dress",
+    "a corset-bodice dress",
+    "a kaftan-style dress",
+  ],
+  "Skirt & blouse": [
+    "a peplum blouse with a pencil skirt",
+    "a fitted blouse with a tiered maxi skirt",
+    "a tailored blouse with an A-line skirt",
+    "a kaba-style blouse with a wrapped slit skirt",
+    "a corset blouse with a mermaid skirt",
+    "a cropped blouse with a high-waist pleated skirt",
+  ],
+  "Two-piece set": [
+    "a tailored top with wide-leg trousers",
+    "a blouse with palazzo trousers",
+    "a cropped jacket top with a pencil skirt",
+    "a relaxed shirt with straight trousers",
+    "a bustier top with a flared midi skirt",
+    "a boxy top with cigarette trousers",
+  ],
+  "Casual wear": [
+    "a relaxed shirt dress",
+    "an easy shirt with comfortable trousers",
+    "a gathered sundress",
+    "a relaxed jumpsuit",
+    "a boxy tee-style top with a midi skirt",
+    "a loose kaftan top with shorts",
+  ],
+  "Occasion gown": [
+    "a fitted floor-length gown",
+    "a gown with a flowing train",
+    "a mermaid gown",
+    "a ballgown",
+    "a corset-bodice gown with a high slit",
+    "a draped Grecian-style gown",
+  ],
+  Jumpsuit: [
+    "a tailored wide-leg jumpsuit",
+    "a wrap-top jumpsuit with tapered legs",
+    "a jumpsuit with a self-fabric waist tie",
+    "a palazzo jumpsuit",
+    "a utility jumpsuit with patch pockets",
+    "a halter jumpsuit",
+  ],
+  "Men's two-piece": [
+    "a short-sleeve shirt with straight trousers",
+    "a senator-style tunic with trousers",
+    "a structured shirt with tapered trousers",
+    "a camp-collar shirt with wide-leg trousers",
+    "a longline shirt with slim trousers",
+    "a bomber-style top with matching trousers",
+  ],
+  "Men's shirt & trousers": [
+    "a button-up shirt with tailored trousers",
+    "a mandarin-collar shirt with straight trousers",
+    "an overshirt with pleated trousers",
+    "a fitted shirt with slim trousers",
+    "a Cuban-collar shirt with relaxed trousers",
+    "a longline shirt with tapered trousers",
+  ],
+  "Men's traditional set": [
+    "an agbada-inspired wide-sleeve robe over a tunic and trousers",
+    "a long buba tunic with sokoto trousers",
+    "a grand boubou over a matching inner set",
+    "a tailored kaftan tunic with trousers",
+    "a smock-inspired tunic with trousers",
+    "a senator-style long tunic with a side placket",
+  ],
+};
+
+const WOMENS_NECKLINES = [
+  "a scoop neckline",
+  "a V-neckline",
+  "a sweetheart neckline",
+  "a high neckline",
+  "an off-shoulder neckline",
+  "a square neckline",
+  "a one-shoulder neckline",
+  "a halter neckline",
+  "a boat neckline",
+];
+const WOMENS_SLEEVES = [
+  "short puff sleeves",
+  "bishop sleeves",
+  "sleeveless",
+  "three-quarter sleeves",
+  "flutter sleeves",
+  "long fitted sleeves",
+  "dramatic balloon sleeves",
+  "cap sleeves",
+];
+const WOMENS_LENGTHS = ["knee length", "midi length", "ankle length", "floor length"];
+const WOMENS_DETAILS = [
+  "a sculpted peplum at the waist",
+  "a thigh-high slit",
+  "ruched panels at the bodice",
+  "pleats that open as she moves",
+  "a contrast piping trim in a colour taken from the print",
+  "an asymmetric hemline",
+  "a self-fabric bow at the waist",
+  "layered ruffle tiers",
+  "a structured corset-style bodice",
+  "a dramatic cape-style overlay",
+];
+
+const MENS_COLLARS = [
+  "a mandarin collar",
+  "a classic point collar",
+  "a Cuban collar",
+  "a round collarless neck",
+  "a band collar with a short placket",
+];
+const MENS_SLEEVES = [
+  "short sleeves",
+  "long sleeves with neat cuffs",
+  "rolled three-quarter sleeves",
+];
+const MENS_FITS = ["a tailored fit", "a relaxed fit", "a slim fit", "a longline fit"];
+const MENS_DETAILS = [
+  "a contrast placket in a colour taken from the print",
+  "embroidered trim at the neckline",
+  "a chest pocket with a clean flap",
+  "side slits at the hem",
+  "the print placed on the shirt with plain trousers in a matching colour",
+  "piped seams",
+];
+
+const PRODUCT_SHAPES: Record<string, string[]> = {
+  Sneaker: [
+    "a low-top lace-up sneaker with a flat sole",
+    "a chunky-sole sneaker with layered panels",
+    "a sleek minimal sneaker with a slim profile",
+    "a high-top sneaker with a padded ankle collar",
+    "a slip-on sneaker with elastic gores",
+  ],
+  Casual: [
+    "a casual lace-up shoe with a rounded toe",
+    "a slip-on casual shoe with a cushioned sole",
+    "an espadrille-style shoe with a braided sole",
+    "a boat shoe with side lacing",
+  ],
+  Boot: [
+    "an ankle boot with neat lacing",
+    "a Chelsea boot with elastic side panels",
+    "a lace-up boot with a chunky tread sole",
+    "a heeled ankle boot with a pointed toe",
+    "a knee-high boot with a slim heel",
+  ],
+  Heels: [
+    "a high-heel pump with a pointed toe",
+    "a strappy stiletto sandal",
+    "a block-heel shoe with an ankle strap",
+    "a heeled mule with a sculpted heel",
+    "a slingback kitten heel",
+  ],
+  Derby: [
+    "a classic derby with open lacing",
+    "a brogue derby with perforated detailing",
+    "a chunky-sole derby",
+    "a wholecut-style derby with clean panels",
+  ],
+  Loafer: [
+    "an apron-toe loafer",
+    "a penny loafer",
+    "a chunky-sole loafer",
+    "a soft unstructured loafer",
+    "a horsebit-style loafer",
+  ],
+  Sandal: [
+    "a flat sandal with wide straps",
+    "a strappy sandal with a low block heel",
+    "a single-strap slide",
+    "a gladiator sandal with fine straps",
+    "a cross-strap platform sandal",
+  ],
+  Tote: [
+    "a roomy tote with double handles and a structured base",
+    "a soft shopper tote with long straps",
+    "an east-west tote with a slim profile",
+    "an oversized slouchy tote",
+  ],
+  "Top-handle": [
+    "a structured top-handle bag with a flap",
+    "a rounded lady-like top-handle bag",
+    "a boxy top-handle bag with sharp lines",
+    "a trapeze-shaped top-handle bag",
+  ],
+  Crossbody: [
+    "a compact flap crossbody",
+    "a camera-style zip crossbody",
+    "a saddle-shaped crossbody",
+    "a phone-pouch crossbody",
+  ],
+  Clutch: [
+    "a slim envelope clutch",
+    "a boxy minaudière",
+    "a soft gathered pouch clutch",
+    "an oversized folded day clutch",
+  ],
+  "Shoulder bag": [
+    "a classic flap shoulder bag",
+    "a crescent hobo",
+    "a baguette with a short strap",
+    "a structured chain-strap shoulder bag",
+  ],
+  Backpack: [
+    "a compact flap-top backpack",
+    "a sleek zip-top backpack",
+    "a drawstring backpack with a buckled flap",
+    "a structured mini backpack",
+  ],
+};
+const PRODUCT_DETAILS = [
+  "contrast stitching in a colour taken from the print",
+  "a smooth leather trim framing the fabric panels",
+  "a sculpted sole edge in a solid colour from the print",
+  "the print placed on the main panels with solid accents",
+  "a quilted panel",
+  "a braided trim",
+  "piped edges",
+];
+
+const WOMENS_POSES = [
+  "standing facing the camera, weight on one hip, one hand resting lightly at the waist",
+  "a three-quarter turn, looking back over the shoulder",
+  "mid-stride walking towards the camera so the garment moves",
+  "standing tall with arms relaxed, a slight turn of the shoulders",
+];
+const MENS_POSES = [
+  "standing facing the camera, hands relaxed at his sides",
+  "a three-quarter turn, one hand in a trouser pocket",
+  "mid-stride walking towards the camera",
+  "standing tall, adjusting a cuff",
+];
+const PRODUCT_ANGLES = [
+  "a three-quarter front view",
+  "a side profile view",
+  "a slightly elevated three-quarter view",
+  "a front view with a gentle tilt",
+];
+const OUTFIT_SETTINGS = [
+  "a plain warm-grey studio backdrop with soft diffused light",
+  "a sunlit terracotta plaster wall with soft late-afternoon light",
+  "a minimal off-white gallery space with even daylight",
+  "a softly blurred garden courtyard with gentle natural light",
+];
+const PRODUCT_SETTINGS = [
+  "a plain warm-grey studio surface with a soft shadow",
+  "a warm sandstone plinth in soft daylight",
+  "a clean off-white background with gentle reflections",
+  "a soft linen surface in natural window light",
+];
+
+const ACCESSORIES = [
+  "gold hoop earrings",
+  "a slim clutch",
+  "a statement necklace",
+  "a matching headwrap",
+  "minimal stud earrings and a bangle",
+  "a beaded bracelet",
+];
+
+export type Rng = () => number;
+
+/** Fisher-Yates over a copy. */
+function shuffled<T>(items: readonly T[], rng: Rng): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
 }
 
-export function buildDesignPrompt(input: {
-  kind: DesignKind;
-  category: string;
-  occasion: string;
-  style: string;
-  hardware: string;
-  notes: string;
-  variant: number;
-}) {
-  const { kind, category, occasion, style, hardware, notes, variant } = input;
-  const notesBlock = notes ? ` Follow the customer's own design notes closely: ${notes}.` : "";
-  const occasionLine =
-    pick(OCCASION_STYLING, occasion, `styled for ${occasion.toLowerCase()}`) + ".";
+function at<T>(items: readonly T[], i: number): T {
+  return items[i % items.length]!;
+}
 
-  if (kind === "outfits") {
-    const isMens = category.toLowerCase().startsWith("men");
-    const briefs = pick(OUTFIT_BRIEFS, category, [
-      `a ${category.toLowerCase()} with balanced, wearable proportions`,
-    ]);
-    const brief = briefs[variant % briefs.length] ?? briefs[0]!;
-    const styleLine = pick(OUTFIT_STYLES, style, style.toLowerCase());
-    const model = isMens
-      ? "one adult man model, confident natural standing pose facing the camera, arms relaxed"
-      : "one adult woman model, confident natural standing pose facing the camera, arms relaxed";
-    return (
-      `Fashion design concept, made to order from the customer's own fabric. ${FABRIC_FIDELITY_BLOCK} ` +
-      `Show ${model}, wearing ${brief}, made entirely from that reference fabric. ` +
-      `Style direction: ${styleLine}. Where the style and the garment brief conflict, follow the style for the details and the brief only for the silhouette and length. Occasion: ${occasion}: ${occasionLine}${notesBlock} ` +
-      `${PHOTO_BLOCK_OUTFIT} ${AVOID_BLOCK}`
+export function isMenswear(prefs: Pick<DesignPreferences, "kind" | "category">) {
+  return prefs.kind === "outfits" && prefs.category.toLowerCase().startsWith("men");
+}
+
+function occasionLine(occasion: string) {
+  return OCCASION_STYLING[occasion] ?? `styled for ${occasion.toLowerCase()}`;
+}
+
+function capitalise(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * Distinct options from shuffled axes. Each option takes a different
+ * silhouette, neckline, sleeve, length, detail, pose and setting, and a new
+ * shuffle on every call means two generations rarely repeat.
+ */
+export function variationGrid(
+  prefs: DesignPreferences,
+  count: number,
+  rng: Rng = Math.random,
+): DesignSpec[] {
+  const occasion = occasionLine(prefs.occasion);
+  if (prefs.kind === "outfits") {
+    const shapes = shuffled(
+      OUTFIT_SILHOUETTES[prefs.category] ?? [`a ${prefs.category.toLowerCase()}`],
+      rng,
     );
+    if (isMenswear(prefs)) {
+      const collars = shuffled(MENS_COLLARS, rng);
+      const sleeves = shuffled(MENS_SLEEVES, rng);
+      const fits = shuffled(MENS_FITS, rng);
+      const details = shuffled(MENS_DETAILS, rng);
+      const poses = shuffled(MENS_POSES, rng);
+      const settings = shuffled(OUTFIT_SETTINGS, rng);
+      return Array.from({ length: count }, (_, i) => ({
+        name: capitalise(at(shapes, i).replace(/^an? /, "")),
+        garment: `${at(shapes, i)}, with ${at(collars, i)}, ${at(sleeves, i)} and ${at(fits, i)}`,
+        details: at(details, i),
+        styling: `${occasion}, polished leather shoes`,
+        pose: at(poses, i),
+        setting: at(settings, i),
+      }));
+    }
+    const necklines = shuffled(WOMENS_NECKLINES, rng);
+    const sleeves = shuffled(WOMENS_SLEEVES, rng);
+    const lengths = shuffled(WOMENS_LENGTHS, rng);
+    const details = shuffled(WOMENS_DETAILS, rng);
+    const poses = shuffled(WOMENS_POSES, rng);
+    const settings = shuffled(OUTFIT_SETTINGS, rng);
+    const accessories = shuffled(ACCESSORIES, rng);
+    return Array.from({ length: count }, (_, i) => {
+      const sleeve = at(sleeves, i);
+      return {
+        name: capitalise(at(shapes, i).replace(/^an? /, "")),
+        garment: `${at(shapes, i)} with ${at(necklines, i)}, ${sleeve === "sleeveless" ? "sleeveless" : sleeve}, ${at(lengths, i)}`,
+        details: at(details, i),
+        styling: `${occasion}, ${at(accessories, i)}`,
+        pose: at(poses, i),
+        setting: at(settings, i),
+      };
+    });
+  }
+  const shapes = shuffled(
+    PRODUCT_SHAPES[prefs.category] ?? [`a ${prefs.category.toLowerCase()}`],
+    rng,
+  );
+  const details = shuffled(PRODUCT_DETAILS, rng);
+  const angles = shuffled(PRODUCT_ANGLES, rng);
+  const settings = shuffled(PRODUCT_SETTINGS, rng);
+  return Array.from({ length: count }, (_, i) => ({
+    name: capitalise(at(shapes, i).replace(/^an? /, "")),
+    garment: at(shapes, i),
+    details: at(details, i),
+    styling: `made for ${prefs.occasion.toLowerCase() || "everyday"}`,
+    pose: at(angles, i),
+    setting: at(settings, i),
+  }));
+}
+
+/* ---------- Rendering ---------- */
+
+function hardwareLine(prefs: DesignPreferences) {
+  return prefs.hardware === "None"
+    ? "no visible metal hardware"
+    : `${prefs.hardware.toLowerCase()} metal hardware where the design needs it (closure, eyelets, buckle or strap fittings)`;
+}
+
+function modelLine(prefs: DesignPreferences) {
+  return isMenswear(prefs)
+    ? "one adult Black West African man model"
+    : "one adult Black West African woman model";
+}
+
+function productNoun(prefs: DesignPreferences) {
+  return prefs.kind === "shoes" ? "shoe" : "handbag";
+}
+
+export interface RenderInput {
+  prefs: DesignPreferences;
+  spec: DesignSpec;
+  /** What the planner saw in the fabric photo, if it ran. */
+  fabric?: string | null;
+  reference: ReferenceRole;
+  /** "chat" for Nano Banana-style models, "images" for the Images API. */
+  api: "chat" | "images";
+}
+
+function referenceSentence(role: ReferenceRole, api: "chat" | "images") {
+  if (role === "none") return "";
+  const which = api === "chat" ? "The second image" : "The second reference image";
+  const source =
+    role === "inspiration" ? "is the customer's inspiration photo" : "is a style reference";
+  return `${which} ${source}: borrow only its silhouette, cut and construction ideas. Ignore its colours, print, fabric, person, pose and background entirely; the garment must be made from the first image's fabric.`;
+}
+
+/** The image prompt for one option, written for the model's API. */
+export function renderDesignPrompt(input: RenderInput): string {
+  const { prefs, spec, fabric, reference, api } = input;
+  const style = STYLE_LANGUAGE[prefs.kind][prefs.style] ?? prefs.style.toLowerCase();
+  const notes = prefs.notes.trim();
+  const isOutfit = prefs.kind === "outfits";
+  const fabricWords = fabric ? ` (${fabric})` : "";
+  const fabricRole =
+    api === "chat"
+      ? `The first image is the customer's own ${isOutfit ? "fabric" : "material"}${fabricWords}.`
+      : `The first reference image is the customer's own ${isOutfit ? "fabric" : "material"}${fabricWords}.`;
+  const mustKeep = `Make the whole ${isOutfit ? "outfit" : productNoun(prefs)} from it and keep it exactly as it is: same colours, motif shapes, pattern repeat and texture, at a realistic scale that follows seams and curves. Do not recolour, simplify or replace the print.`;
+  const requestLine = notes
+    ? ` The customer asked for: ${notes}. This must be clearly visible in the design.`
+    : "";
+  const refLine = referenceSentence(reference, api);
+
+  if (isOutfit) {
+    const subject = `${modelLine(prefs)} wearing ${spec.garment}, with ${spec.details}`;
+    const photo = `Full-body vertical photograph, head to toe with shoes in frame, eye-level camera, ${spec.setting}, sharp focus, true colours, photorealistic editorial fashion photography.`;
+    if (api === "chat")
+      return [
+        `Create a photorealistic fashion design photo of a made-to-order ${prefs.category.toLowerCase()} called "${spec.name}".`,
+        fabricRole,
+        mustKeep,
+        refLine,
+        `Show ${subject}.${requestLine}`,
+        `Style direction: ${style}. Styling: ${spec.styling}. Pose: ${spec.pose}.`,
+        photo,
+        AVOID_BLOCK,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    return [
+      `${capitalise(subject)}.${requestLine}`,
+      fabricRole,
+      mustKeep,
+      refLine,
+      `${capitalise(style)}. ${capitalise(spec.styling)}. Pose: ${spec.pose}.`,
+      photo,
+      AVOID_BLOCK,
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 
-  const isShoe = kind === "shoes";
-  const briefs = pick(isShoe ? SHOE_BRIEFS : BAG_BRIEFS, category, [
-    `a ${category.toLowerCase()} with balanced, wearable proportions`,
-  ]);
-  const design = briefs[variant % briefs.length] ?? briefs[0]!;
-  const styleLine = pick(isShoe ? SHOE_STYLES : BAG_STYLES, style, style.toLowerCase());
-  const hardwareLine =
-    hardware === "None"
-      ? "no visible metal hardware"
-      : `${hardware.toLowerCase()} metal hardware, placed where the design needs it (closure, eyelets, buckle or strap fittings)`;
-  const subject = isShoe
-    ? `a single ${category.toLowerCase()} shoe: ${design}`
-    : `a single ${category.toLowerCase()} handbag: ${design}`;
-  return (
-    `Fashion design concept, made to order from the customer's own material. ${FABRIC_FIDELITY_BLOCK} ` +
-    `Show ${subject}, crafted from the material in the reference photo, with ${hardwareLine}, realistic seams and construction. ` +
-    `Style direction: ${styleLine}. Where the style and the design brief conflict, follow the style for the details and the brief only for the shape. Made for: ${occasion}.${notesBlock} ` +
-    `${PHOTO_BLOCK_PRODUCT} ${AVOID_BLOCK} No person, no clothing, no second shoe or bag.`
-  );
+  const noun = productNoun(prefs);
+  const subject = `a single ${prefs.category.toLowerCase()} ${noun}: ${spec.garment}, with ${spec.details} and ${hardwareLine(prefs)}, realistic seams and construction`;
+  const photo = `Studio product photograph, ${spec.pose}, the whole ${noun} in frame and sharply detailed, ${spec.setting}, true colours, photorealistic.`;
+  const only = `No person, no clothing, no second ${noun}.`;
+  if (api === "chat")
+    return [
+      `Create a photorealistic product design photo of a made-to-order ${noun} called "${spec.name}".`,
+      fabricRole,
+      mustKeep,
+      refLine,
+      `Show ${subject}.${requestLine}`,
+      `Style direction: ${style}. ${capitalise(spec.styling)}.`,
+      photo,
+      AVOID_BLOCK,
+      only,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  return [
+    `${capitalise(subject)}.${requestLine}`,
+    fabricRole,
+    mustKeep,
+    refLine,
+    `${capitalise(style)}. ${capitalise(spec.styling)}.`,
+    photo,
+    AVOID_BLOCK,
+    only,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

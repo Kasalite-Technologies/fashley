@@ -82,3 +82,58 @@
   font-weight: 600;
   margin: 28px 0 8px;
 }
+
+/* Style library */
+.style-upload {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  padding: 4px 16px 16px;
+}
+.style-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.style-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ad-faint);
+}
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.style-card {
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.style-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--ad-hover);
+}
+.style-card.is-off img {
+  opacity: 0.45;
+}
+.style-card-body {
+  padding: 10px 12px 12px;
+}
+.style-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ad-ink);
+}
+.style-card-note {
+  font-size: 12px;
+  color: var(--ad-faint);
+  margin-top: 2px;
+}

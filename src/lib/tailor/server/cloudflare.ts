@@ -7,6 +7,7 @@ import { err, TailorError } from "./errors";
 import { createR2MediaStore, type R2BucketLike } from "./media";
 import { createMetaAdapter } from "./meta";
 import { createOpenRouterImageGenerator, withImageGenerator } from "./openrouter";
+import { createDesignPlanner } from "@/lib/design-planner.server";
 import { UnconfiguredMetaAdapter } from "./config";
 import type { ImageCropper } from "./config";
 
@@ -304,6 +305,9 @@ export function tailorDepsFromEnv(env: TailorWorkerEnv): TailorHttpDeps {
   if (isImagesLike(env.IMAGES)) deps.cropper = createImagesCropper(env.IMAGES);
   if (env.META_API_KEY || env.OPENROUTER_API_KEY) {
     deps.meta = createProviderAdapter(env.META_API_KEY, env.OPENROUTER_API_KEY);
+  }
+  if (env.OPENROUTER_API_KEY) {
+    deps.planner = createDesignPlanner(secretResolver(env.OPENROUTER_API_KEY));
   }
   if (env.PAYSTACK_SECRET_KEY) {
     deps.paystack = createPaystackClient(secretResolver(env.PAYSTACK_SECRET_KEY));

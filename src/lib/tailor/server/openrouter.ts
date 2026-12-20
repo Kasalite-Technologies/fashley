@@ -182,6 +182,15 @@ export function createOpenRouterImageGenerator(
         input["imageDataUrl"] === undefined || input["imageDataUrl"] === null
           ? undefined
           : requiredText(input["imageDataUrl"]);
+      // Extra images after the material: shape references (style library or
+      // the customer's inspiration photo). Order matters: the prompt names
+      // the first image as the material and the second as the reference.
+      const references = Array.isArray(input["referenceDataUrls"])
+        ? input["referenceDataUrls"]
+            .filter((u): u is string => typeof u === "string" && u.startsWith("data:image/"))
+            .slice(0, 2)
+        : [];
+      const images = [...(imageDataUrl ? [imageDataUrl] : []), ...references];
       // An explicit catalogue model wins; otherwise the tier's default.
       const tier: ImageTier = input["tier"] === "pro" ? "pro" : "free";
       const model: ImageModelId = isImageModelId(input["model"])
@@ -193,7 +202,7 @@ export function createOpenRouterImageGenerator(
       let imageBase64: string | null;
       if (IMAGE_MODEL_CATALOGUE[model].api === "chat") {
         const content: Record<string, unknown>[] = [{ type: "text", text: prompt }];
-        if (imageDataUrl) content.push({ type: "image_url", image_url: { url: imageDataUrl } });
+        for (const url of images) content.push({ type: "image_url", image_url: { url } });
         ({ body, status } = await post(CHAT_COMPLETIONS_URL, {
           model,
           modalities: ["image", "text"],
@@ -208,8 +217,13 @@ export function createOpenRouterImageGenerator(
           aspect_ratio: "3:4",
           resolution: "1K",
           response_format: "b64_json",
-          ...(imageDataUrl
-            ? { input_references: [{ type: "image_url", image_url: { url: imageDataUrl } }] }
+          ...(images.length
+            ? {
+                input_references: images.map((url) => ({
+                  type: "image_url",
+                  image_url: { url },
+                })),
+              }
             : {}),
         }));
         imageBase64 = extractImagesApiBase64(body);

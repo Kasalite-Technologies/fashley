@@ -10,6 +10,7 @@ const PLATFORM_NAV = [
   { to: "/admin", label: "Overview", exact: true },
   { to: "/admin/users", label: "Users & plans", exact: false },
   { to: "/admin/pricing", label: "Pricing & generation", exact: false },
+  { to: "/admin/styles", label: "Style library", exact: false },
 ] as const;
 
 const NAV = [

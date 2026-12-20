@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/tanstack-react-start";
-import { Camera, Download, Expand, ImagePlus, Loader2 } from "lucide-react";
+import { Camera, Download, Expand, ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StudioShell } from "@/components/StudioShell";
@@ -53,6 +53,8 @@ interface Preferences {
 interface GeneratedImage {
   imageBase64: string;
   preferences: Preferences;
+  /** The design's name from the server's plan, e.g. "Kaba and slit". */
+  name?: string;
 }
 
 /* Pattern adapted from 21st.dev tag/toggle groups: the options are few
@@ -149,6 +151,9 @@ function Studio({ kind }: { kind: DesignKind }) {
   const [occasion, setOccasion] = useState(OCCASIONS[0] ?? "Everyday");
   const [hardware, setHardware] = useState("Gold");
   const [notes, setNotes] = useState("");
+  // Optional look the customer likes: the server uses its shape, never its colours.
+  const [inspiration, setInspiration] = useState<FabricCheck | null>(null);
+  const inspirationInput = useRef<HTMLInputElement>(null);
   const [count, setCount] = useState(2);
   useEffect(() => {
     if (count > maxDesigns) setCount(maxDesigns);
@@ -282,10 +287,11 @@ function Studio({ kind }: { kind: DesignKind }) {
     try {
       const preferences: Preferences = { kind, category, occasion, style, hardware, notes };
       const imageDataUrl = await readAsDataUrl(fabric.file);
+      const inspirationDataUrl = inspiration ? await readAsDataUrl(inspiration.file) : null;
       const res = await fetch("/api/studio/generate", {
         method: "POST",
         headers: await authHeaders(),
-        body: JSON.stringify({ imageDataUrl, preferences, count }),
+        body: JSON.stringify({ imageDataUrl, preferences, count, inspirationDataUrl }),
       });
       if (!res.ok || !res.body) {
         const payload = (await res.json().catch(() => null)) as {
@@ -310,12 +316,15 @@ function Studio({ kind }: { kind: DesignKind }) {
         if (!line.trim()) return;
         const parsed = JSON.parse(line) as {
           imageBase64?: string;
+          name?: string;
           warnings?: string[];
           error?: { message?: string };
         };
         if (parsed.imageBase64) {
           received += 1;
-          setResults((prev) => [...prev, { imageBase64: parsed.imageBase64!, preferences }]);
+          const image: GeneratedImage = { imageBase64: parsed.imageBase64, preferences };
+          if (parsed.name) image.name = parsed.name;
+          setResults((prev) => [...prev, image]);
         }
         for (const w of parsed.warnings ?? []) toast.warning(w);
         if (parsed.error?.message) streamError = parsed.error.message;
@@ -501,6 +510,65 @@ function Studio({ kind }: { kind: DesignKind }) {
               />
             </div>
             <div className="space-y-1.5">
+              <p id="studio-inspiration" className="text-sm font-medium">
+                Inspiration photo (optional)
+              </p>
+              <p className="text-sm text-muted-foreground">
+                A look you like. We borrow its shape, not its colours.
+              </p>
+              <input
+                ref={inspirationInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                aria-labelledby="studio-inspiration"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  prepareFabric(file)
+                    .then((checked) => {
+                      if (inspiration) URL.revokeObjectURL(inspiration.previewUrl);
+                      setInspiration(checked);
+                    })
+                    .catch((error: unknown) =>
+                      toast.error(
+                        error instanceof Error ? error.message : "That photo couldn't be read.",
+                      ),
+                    );
+                }}
+              />
+              {inspiration ? (
+                <div className="flex items-center gap-3">
+                  <img
+                    src={inspiration.previewUrl}
+                    alt="Your inspiration photo"
+                    className="h-16 w-16 rounded-md object-cover"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      URL.revokeObjectURL(inspiration.previewUrl);
+                      setInspiration(null);
+                    }}
+                  >
+                    <X className="h-4 w-4" /> Remove
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => inspirationInput.current?.click()}
+                >
+                  <ImagePlus className="h-4 w-4" /> Add a photo
+                </Button>
+              )}
+            </div>
+            <div className="space-y-1.5">
               <p id="studio-count" className="text-sm font-medium">
                 How many designs
               </p>
@@ -590,6 +658,9 @@ function Studio({ kind }: { kind: DesignKind }) {
                   </span>
                 </button>
                 <figcaption className="mt-2 text-sm text-muted-foreground">
+                  {r.name ? (
+                    <span className="block font-medium text-foreground">{r.name}</span>
+                  ) : null}
                   {r.preferences.category} · {r.preferences.style}
                 </figcaption>
                 <div className="mt-3 flex gap-2">
