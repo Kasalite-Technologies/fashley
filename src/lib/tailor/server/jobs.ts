@@ -38,7 +38,7 @@ import {
 } from "@/lib/admin/server/platform";
 import { jobResultSchema, type Asset, type Job, type JobResult } from "../contracts";
 
-export const CONCEPT_STYLE_DIRECTIONS = [
+const CONCEPT_STYLE_DIRECTIONS = [
   "classic silhouette with clean, tailored lines",
   "relaxed silhouette with soft drape and movement",
   "statement detail focus, with one bold design feature",

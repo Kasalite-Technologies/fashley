@@ -1,11 +1,9 @@
 import { z } from "zod";
 
-export const CONTRACT_VERSION = 1;
-
 export const idSchema = z.string().min(1).max(128);
 export const isoDateTimeSchema = z.string().datetime({ offset: true });
 export const dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-export const requestIdSchema = z.string().min(1).max(128);
+const requestIdSchema = z.string().min(1).max(128);
 export const versionSchema = z.number().int().min(1);
 export const contentHashSchema = z.string().min(16).max(128);
 
@@ -13,7 +11,7 @@ export const idempotencyKeySchema = z
   .string()
   .regex(/^[\x21-\x7E]{16,128}$/, "Idempotency-Key must be 16-128 printable ASCII characters");
 
-export const ERROR_CODES = [
+const ERROR_CODES = [
   "UNAUTHENTICATED",
   "NOT_FOUND",
   "FORBIDDEN",
@@ -74,7 +72,7 @@ export function listResponseSchema<T extends z.ZodTypeAny>(item: T) {
 }
 
 export const measurementUnitSchema = z.enum(["cm", "in"]);
-export const enteredUnitSchema = z.enum(["mm", "cm", "in", "yd"]);
+const enteredUnitSchema = z.enum(["mm", "cm", "in", "yd"]);
 export const enteredMeasurementUnitSchema = z.enum(["mm", "cm", "in"]);
 
 export const enteredValueSchema = z

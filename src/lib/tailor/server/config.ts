@@ -52,18 +52,3 @@ export class UnconfiguredMetaAdapter implements MetaAdapter {
   generateConcept = unavailable as MetaAdapter["generateConcept"];
   assembleBrief = unavailable as MetaAdapter["assembleBrief"];
 }
-export class UnconfiguredWorkflowAdapter implements WorkflowAdapter {
-  async dispatch(): Promise<{ workflowId: string }> {
-    throw err("FEATURE_UNAVAILABLE", "Workflow binding is not configured.");
-  }
-}
-export class UnconfiguredImageCropper implements ImageCropper {
-  async crop(): Promise<Uint8Array> {
-    throw err("FEATURE_UNAVAILABLE", "Image cropping is not configured.");
-  }
-}
-export class UnconfiguredMediaStore implements MediaStore {
-  putPrivate = unavailable as MediaStore["putPrivate"];
-  getPrivate = unavailable as MediaStore["getPrivate"];
-  deletePrivate = unavailable as MediaStore["deletePrivate"];
-}

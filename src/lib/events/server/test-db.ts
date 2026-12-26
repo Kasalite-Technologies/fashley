@@ -31,23 +31,6 @@ async function openDatabase(path: string): Promise<DatabaseLike> {
   return new mod.DatabaseSync(path);
 }
 
-class SqlitePrepared implements DbPrepared {
-  constructor(private readonly stmt: StatementLike) {}
-  bind(): DbPrepared {
-    throw new Error("Use the bound() helper.");
-  }
-  async run(): Promise<DbRunResult> {
-    const result = this.stmt.run();
-    return { changes: Number(result.changes), lastRowId: null };
-  }
-  async first<T>(): Promise<T | null> {
-    return (this.stmt.get() as T | undefined) ?? null;
-  }
-  async all<T>(): Promise<{ results: T[] }> {
-    return { results: this.stmt.all() as T[] };
-  }
-}
-
 /**
  * Statement wrapper that binds parameters before execution and records the
  * SQL so batch() can re-run the exact statements inside one transaction.
@@ -147,5 +130,3 @@ export async function seedUser(db: Db, subject: string, email: string) {
     .run();
   return userId;
 }
-
-export { SqlitePrepared };

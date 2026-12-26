@@ -3,8 +3,9 @@ import { conflict, err, newId, notFound } from "./errors";
 import { hashSecret, nowMs, randomToken, sha256Hex, toIso, verifySecret } from "./util";
 import { checkReceipt, storeReceipt } from "./receipts";
 import { getActiveConsent } from "./identity";
-import { deriveReview, getBriefRow, measurementViews, toBrief } from "./briefs";
+import { deriveReview, getBriefRow, toBrief } from "./briefs";
 import { getOwnedProject } from "./projects";
+import type { AssetRow } from "./uploads";
 import type { RedactedBrief, ReviewAction } from "../contracts";
 
 export interface GrantRow {
@@ -243,7 +244,7 @@ export async function exchangeReview(db: Db, req: { token: string; pin?: string 
     .run();
   return { briefId: g.brief_id, expiresAt: toIso(expiresAt), sessionToken, grantId: g.id };
 }
-export async function resolveReviewSession(db: Db, sessionToken: string) {
+async function resolveReviewSession(db: Db, sessionToken: string) {
   const hash = await sha256Hex(sessionToken);
   const s = await db
     .prepare("SELECT * FROM review_sessions WHERE session_hash = ?")
@@ -259,7 +260,19 @@ export async function resolveReviewSession(db: Db, sessionToken: string) {
   const brief = await assertGrantUsable(db, g);
   return { session: s, grant: g, brief };
 }
-export async function buildRedactedBrief(db: Db, grant: GrantRow): Promise<RedactedBrief> {
+/** Asset bytes a reviewer may see: only assets the share grant permits, owned by the grant owner. */
+export async function getReviewAssetRow(db: Db, sessionToken: string, assetId: string) {
+  const { grant } = await resolveReviewSession(db, sessionToken);
+  const permitted = JSON.parse(grant.permitted_asset_ids_json) as string[];
+  if (!permitted.includes(assetId)) throw notFound();
+  const row = await db
+    .prepare("SELECT * FROM assets WHERE id = ? AND owner_user_id = ? AND state = ?")
+    .bind(assetId, grant.owner_user_id, "ready")
+    .first<AssetRow>();
+  if (!row) throw notFound();
+  return row;
+}
+async function buildRedactedBrief(db: Db, grant: GrantRow): Promise<RedactedBrief> {
   const briefRow = await getBriefRow(db, grant.brief_id);
   const brief = await toBrief(db, briefRow);
   const include = Boolean(grant.include_measurements);
@@ -340,7 +353,7 @@ export async function getReviewSessionView(db: Db, sessionToken: string) {
     },
   };
 }
-export async function acceptBlockers(
+async function acceptBlockers(
   db: Db,
   briefId: string,
 ): Promise<{ code: string; message: string; blocks: ("concept" | "finalize" | "accept")[] }[]> {

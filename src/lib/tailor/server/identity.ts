@@ -58,7 +58,7 @@ export async function ensureLocalUser(db: Db, actor: VerifiedActor): Promise<Loc
     throw err("FEATURE_UNAVAILABLE", "Identity provisioning failed.");
   }
 }
-export async function assertActive(db: Db, userId: string) {
+async function assertActive(db: Db, userId: string) {
   const u = await db
     .prepare("SELECT * FROM app_users WHERE id = ?")
     .bind(userId)
@@ -66,7 +66,7 @@ export async function assertActive(db: Db, userId: string) {
   if (!u) throw notFound();
   if (u.status !== "active") throw err("FORBIDDEN", "Account is not active.");
 }
-export async function getPreferences(db: Db, userId: string) {
+async function getPreferences(db: Db, userId: string) {
   const p = await db
     .prepare("SELECT * FROM user_preferences WHERE user_id = ?")
     .bind(userId)

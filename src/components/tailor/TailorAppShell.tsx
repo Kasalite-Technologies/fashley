@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import "@/styles/workspace.css";
 
-export const TAILOR_BRAND_LABEL = "Fashley / My outfits";
+const TAILOR_BRAND_LABEL = "Fashley / My outfits";
 
 const NAV = [
   { to: "/studio" as const, label: "Design studio", icon: Plus },

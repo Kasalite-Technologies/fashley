@@ -127,6 +127,7 @@ import { Route as ApiTailorProjectsIdHistoryRouteImport } from './routes/api/tai
 import { Route as ApiTailorProjectsIdJobsRouteImport } from './routes/api/tailor/projects/$id/jobs'
 import { Route as ApiTailorProjectsIdRevisionsRouteImport } from './routes/api/tailor/projects/$id/revisions'
 import { Route as ApiTailorProjectsIdUploadsRouteImport } from './routes/api/tailor/projects/$id/uploads'
+import { Route as ApiTailorReviewAssetsIdRouteImport } from './routes/api/tailor/review/assets/$id'
 import { Route as ApiTailorSharesIdRevokeRouteImport } from './routes/api/tailor/shares/$id/revoke'
 import { Route as ApiAdminPlatformUsersUserIdIndexRouteImport } from './routes/api/admin/platform/users/$userId/index'
 import { Route as ApiAdminPlatformUsersUserIdCreditsRouteImport } from './routes/api/admin/platform/users/$userId/credits'
@@ -764,6 +765,11 @@ const ApiTailorProjectsIdUploadsRoute =
     path: '/uploads',
     getParentRoute: () => ApiTailorProjectsIdRoute,
   } as any)
+const ApiTailorReviewAssetsIdRoute = ApiTailorReviewAssetsIdRouteImport.update({
+  id: '/api/tailor/review/assets/$id',
+  path: '/api/tailor/review/assets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTailorSharesIdRevokeRoute = ApiTailorSharesIdRevokeRouteImport.update({
   id: '/api/tailor/shares/$id/revoke',
   path: '/api/tailor/shares/$id/revoke',
@@ -939,6 +945,7 @@ export interface FileRoutesByFullPath {
   '/api/tailor/projects/$id/jobs': typeof ApiTailorProjectsIdJobsRoute
   '/api/tailor/projects/$id/revisions': typeof ApiTailorProjectsIdRevisionsRoute
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
+  '/api/tailor/review/assets/$id': typeof ApiTailorReviewAssetsIdRoute
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId/': typeof ApiAdminEventsEventIdIndexRoute
   '/api/admin/platform/styles/': typeof ApiAdminPlatformStylesIndexRoute
@@ -1069,6 +1076,7 @@ export interface FileRoutesByTo {
   '/api/tailor/projects/$id/jobs': typeof ApiTailorProjectsIdJobsRoute
   '/api/tailor/projects/$id/revisions': typeof ApiTailorProjectsIdRevisionsRoute
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
+  '/api/tailor/review/assets/$id': typeof ApiTailorReviewAssetsIdRoute
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId': typeof ApiAdminEventsEventIdIndexRoute
   '/api/admin/platform/styles': typeof ApiAdminPlatformStylesIndexRoute
@@ -1200,6 +1208,7 @@ export interface FileRoutesById {
   '/api/tailor/projects/$id/jobs': typeof ApiTailorProjectsIdJobsRoute
   '/api/tailor/projects/$id/revisions': typeof ApiTailorProjectsIdRevisionsRoute
   '/api/tailor/projects/$id/uploads': typeof ApiTailorProjectsIdUploadsRouteWithChildren
+  '/api/tailor/review/assets/$id': typeof ApiTailorReviewAssetsIdRoute
   '/api/tailor/shares/$id/revoke': typeof ApiTailorSharesIdRevokeRoute
   '/api/admin/events/$eventId/': typeof ApiAdminEventsEventIdIndexRoute
   '/api/admin/platform/styles/': typeof ApiAdminPlatformStylesIndexRoute
@@ -1332,6 +1341,7 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/jobs'
     | '/api/tailor/projects/$id/revisions'
     | '/api/tailor/projects/$id/uploads'
+    | '/api/tailor/review/assets/$id'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId/'
     | '/api/admin/platform/styles/'
@@ -1462,6 +1472,7 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/jobs'
     | '/api/tailor/projects/$id/revisions'
     | '/api/tailor/projects/$id/uploads'
+    | '/api/tailor/review/assets/$id'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId'
     | '/api/admin/platform/styles'
@@ -1592,6 +1603,7 @@ export interface FileRouteTypes {
     | '/api/tailor/projects/$id/jobs'
     | '/api/tailor/projects/$id/revisions'
     | '/api/tailor/projects/$id/uploads'
+    | '/api/tailor/review/assets/$id'
     | '/api/tailor/shares/$id/revoke'
     | '/api/admin/events/$eventId/'
     | '/api/admin/platform/styles/'
@@ -1696,6 +1708,7 @@ export interface RootRouteChildren {
   ApiOrganizerEventsEventIdRegistrationRoute: typeof ApiOrganizerEventsEventIdRegistrationRoute
   ApiOrganizerEventsEventIdSubmitRoute: typeof ApiOrganizerEventsEventIdSubmitRoute
   ApiOrganizerEventsEventIdWithdrawRoute: typeof ApiOrganizerEventsEventIdWithdrawRoute
+  ApiTailorReviewAssetsIdRoute: typeof ApiTailorReviewAssetsIdRoute
   ApiTailorSharesIdRevokeRoute: typeof ApiTailorSharesIdRevokeRoute
   ApiAdminEventsEventIdIndexRoute: typeof ApiAdminEventsEventIdIndexRoute
   ApiAdminPlatformStylesIndexRoute: typeof ApiAdminPlatformStylesIndexRoute
@@ -2535,6 +2548,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTailorProjectsIdUploadsRouteImport
       parentRoute: typeof ApiTailorProjectsIdRoute
     }
+    '/api/tailor/review/assets/$id': {
+      id: '/api/tailor/review/assets/$id'
+      path: '/api/tailor/review/assets/$id'
+      fullPath: '/api/tailor/review/assets/$id'
+      preLoaderRoute: typeof ApiTailorReviewAssetsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tailor/shares/$id/revoke': {
       id: '/api/tailor/shares/$id/revoke'
       path: '/api/tailor/shares/$id/revoke'
@@ -2963,6 +2983,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOrganizerEventsEventIdSubmitRoute: ApiOrganizerEventsEventIdSubmitRoute,
   ApiOrganizerEventsEventIdWithdrawRoute:
     ApiOrganizerEventsEventIdWithdrawRoute,
+  ApiTailorReviewAssetsIdRoute: ApiTailorReviewAssetsIdRoute,
   ApiTailorSharesIdRevokeRoute: ApiTailorSharesIdRevokeRoute,
   ApiAdminEventsEventIdIndexRoute: ApiAdminEventsEventIdIndexRoute,
   ApiAdminPlatformStylesIndexRoute: ApiAdminPlatformStylesIndexRoute,

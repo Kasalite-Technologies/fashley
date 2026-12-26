@@ -406,12 +406,6 @@ export const draftEventInputSchema = z
   .strict();
 export type DraftEventInput = z.infer<typeof draftEventInputSchema>;
 
-export const submitEventInputSchema = z
-  .object({
-    rightsConfirmed: z.literal(true),
-  })
-  .strict();
-
 export const registrationInputSchema = z
   .object({
     displayName: trimmed(120).min(2, "Enter your name."),

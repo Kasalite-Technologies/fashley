@@ -49,7 +49,3 @@ export async function prepareFabric(input: File): Promise<FabricCheck> {
   const file = new File([blob], "fabric.jpg", { type: "image/jpeg" });
   return { file, previewUrl: URL.createObjectURL(file), warnings };
 }
-
-export async function dataUrlToBlob(dataUrl: string) {
-  return (await fetch(dataUrl)).blob();
-}

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import type { ConstraintResult } from "@/lib/tailor/contracts";
 
 export function FabricUploadField({
@@ -83,11 +82,6 @@ export function FabricUploadField({
       </CardContent>
     </Card>
   );
-}
-
-export function UploadProgress({ value }: { value: number | null }) {
-  if (value === null) return null;
-  return <Progress value={value} aria-label="Upload progress" />;
 }
 
 export function MeasurementField({

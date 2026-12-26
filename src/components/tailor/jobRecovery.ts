@@ -1,7 +1,7 @@
 import type { Job, ProjectInput } from "@/lib/tailor/contracts";
 import type { UploadStatus } from "@/lib/tailor/client/api";
 
-export const TERMINAL_JOB_STATES: readonly Job["state"][] = ["completed", "failed", "cancelled"];
+const TERMINAL_JOB_STATES: readonly Job["state"][] = ["completed", "failed", "cancelled"];
 
 export function isTerminalJob(job: Job | undefined | null): boolean {
   return Boolean(job && TERMINAL_JOB_STATES.includes(job.state));

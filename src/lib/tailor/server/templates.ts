@@ -31,7 +31,7 @@ export async function listPublishedTemplates(db: Db, limit = 20) {
   const seen = new Set<string>();
   return results.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true))).map(toSummary);
 }
-export const toSummary = (r: TemplateRow) => ({
+const toSummary = (r: TemplateRow) => ({
   id: r.id,
   version: r.version,
   name: r.name,

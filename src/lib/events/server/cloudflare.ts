@@ -25,10 +25,7 @@ export interface EventsWorkerEnv extends TailorWorkerEnv {
   EVENTS_EMAIL_FROM?: unknown;
 }
 
-export function createResendSender(
-  resolveKey: () => Promise<string | null>,
-  from: string,
-): EmailSender {
+function createResendSender(resolveKey: () => Promise<string | null>, from: string): EmailSender {
   return {
     async send(message) {
       const key = await resolveKey();

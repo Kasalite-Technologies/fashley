@@ -11,7 +11,13 @@ import {
   insertAsset,
 } from "./projects";
 import { assembleBrief, finalizeBrief, getOwnedBrief } from "./briefs";
-import { createShare, exchangeReview, getReviewSessionView, submitReviewAction } from "./shares";
+import {
+  createShare,
+  exchangeReview,
+  getReviewAssetRow,
+  getReviewSessionView,
+  submitReviewAction,
+} from "./shares";
 import { pilotGrant, reserveCredits, settleCredits, getAccount } from "./credits";
 import { evaluateConstraints } from "./constraints";
 import { listPublishedTemplates } from "./templates";
@@ -350,6 +356,16 @@ describe("brief, share and review integrity", () => {
     const ex = await exchangeReview(db, { token, pin: "1234" });
     const view = await getReviewSessionView(db, ex.sessionToken);
     expect(view.brief.measurements).toBeNull();
+    // Reviewers can fetch only the assets the share permits.
+    await expect(getReviewAssetRow(db, ex.sessionToken, "ast_concept")).resolves.toMatchObject({
+      id: "ast_concept",
+    });
+    await expect(getReviewAssetRow(db, ex.sessionToken, "ast_crop")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(getReviewAssetRow(db, "not-a-session", "ast_concept")).rejects.toMatchObject({
+      code: "INVALID_REVIEW_CREDENTIAL",
+    });
     const serialized = JSON.stringify(view);
     expect(serialized).not.toContain("920");
     expect(serialized).not.toContain(ctx.userId);

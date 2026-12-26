@@ -1,19 +1,15 @@
 import type { z } from "zod";
 import { apiErrorSchema } from "./common";
 import {
-  assetSchema,
   briefSchema,
   checksResponseSchema,
   jobSchema,
-  meResponseSchema,
   projectDetailSchema,
-  templateDetailSchema,
   type Asset,
   type Brief,
   type ProjectDetail,
 } from "./dto";
 import { emptyProjectInput, projectInputSchema, type ProjectInput } from "./project-input";
-import { createShareRequestSchema, reviewActionRequestSchema } from "./requests";
 import { redactedBriefSchema, reviewSessionResponseSchema, type RedactedBrief } from "./review";
 
 // Synthetic fixtures only. IDs, names and tokens below are not credentials
@@ -408,12 +404,4 @@ export const fixtureTemplateDetail = {
     { id: "sleeve", label: "Sleeve", choices: [{ id: "sleeveless", label: "Sleeveless" }] },
   ],
   hasReviewedRule: false,
-};
-
-export const contractFixtureSchemas = {
-  meResponseSchema,
-  templateDetailSchema,
-  assetSchema,
-  createShareRequestSchema,
-  reviewActionRequestSchema,
 };

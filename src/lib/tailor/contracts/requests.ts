@@ -9,8 +9,6 @@ import {
 import { fitSchema, projectInputSchema } from "./project-input";
 import { reviewActionTypeSchema } from "./review";
 
-const emptySchema = z.object({}).strict();
-
 export const updatePreferencesRequestSchema = z
   .object({
     expectedVersion: versionSchema,
@@ -27,8 +25,6 @@ export const createConsentRequestSchema = z
     assetIds: z.array(idSchema).max(20).optional(),
   })
   .strict();
-
-export const withdrawConsentRequestSchema = emptySchema;
 
 export const createProjectRequestSchema = z
   .object({
@@ -66,8 +62,6 @@ export const createUploadRequestSchema = z
   })
   .strict();
 
-export const completeUploadRequestSchema = emptySchema;
-
 export const fabricSelectionRequestSchema = z.discriminatedUnion("method", [
   z
     .object({
@@ -100,8 +94,6 @@ export const startJobRequestSchema = z
 export const retryJobRequestSchema = z
   .object({ acknowledgePossibleProviderCost: z.boolean().optional() })
   .strict();
-
-export const cancelJobRequestSchema = emptySchema;
 
 export const checksRequestSchema = z.object({ revisionId: idSchema }).strict();
 
@@ -138,8 +130,6 @@ export const createShareRequestSchema = z
       });
     }
   });
-
-export const revokeShareRequestSchema = emptySchema;
 
 export const reviewExchangeRequestSchema = z
   .object({ token: z.string().min(20).max(512), pin: z.string().min(4).max(64).optional() })
@@ -185,5 +175,3 @@ export const reviewActionRequestSchema = z
       });
     }
   });
-
-export const reviewLogoutRequestSchema = emptySchema;

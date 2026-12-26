@@ -48,6 +48,7 @@ import {
   getReviewSessionView,
   submitReviewAction,
   logoutReview,
+  getReviewAssetRow,
 } from "./shares";
 import { requireIdempotencyKey } from "./receipts";
 import {
@@ -160,6 +161,25 @@ export function createTailorHandlers(deps: TailorHttpDeps) {
     return parsed.data as T;
   }
   const key = (request: Request) => requireIdempotencyKey(request.headers.get("Idempotency-Key"));
+  const assetResponse = async (load: () => Promise<{ object_key: string; mime: string }>) => {
+    const requestId = newRequestId();
+    try {
+      const row = await load();
+      const bytes = await requireMedia().getPrivate(row.object_key);
+      return new Response(bytes as BodyInit, {
+        status: 200,
+        headers: {
+          "Content-Type": row.mime,
+          "Content-Length": String(bytes.byteLength),
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch (e) {
+      const { body: b, status } = errorEnvelope(e, requestId);
+      return json(status, b);
+    }
+  };
   const reviewCookie = (request: Request) => {
     const c = request.headers.get("cookie") ?? "";
     const m = c.match(/(?:^|;\s*)tailor_review=([^;]+)/);
@@ -343,27 +363,13 @@ export function createTailorHandlers(deps: TailorHttpDeps) {
         const { db, userId } = await owner(request);
         return { status: 200, data: await getUploadStatus(db, userId, id, uploadId) };
       }),
-    assetContent: async (request: Request, id: string): Promise<Response> => {
-      const requestId = newRequestId();
-      try {
+    assetContent: (request: Request, id: string) =>
+      assetResponse(async () => {
         const { db, userId } = await owner(request);
-        const media = requireMedia();
-        const row = await getOwnedAssetRow(db, userId, id);
-        const bytes = await media.getPrivate(row.object_key);
-        return new Response(bytes as BodyInit, {
-          status: 200,
-          headers: {
-            "Content-Type": row.mime,
-            "Content-Length": String(bytes.byteLength),
-            "Cache-Control": "private, no-store",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
-      } catch (e) {
-        const { body: b, status } = errorEnvelope(e, requestId);
-        return json(status, b);
-      }
-    },
+        return getOwnedAssetRow(db, userId, id);
+      }),
+    reviewAssetContent: (request: Request, id: string) =>
+      assetResponse(async () => getReviewAssetRow(requireDb(), reviewCookie(request), id)),
     fabricSelection: (request: Request, id: string) =>
       wrap(async () => {
         const { db, userId } = await owner(request);

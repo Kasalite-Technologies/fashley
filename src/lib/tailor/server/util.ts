@@ -1,7 +1,7 @@
 export const nowMs = () => Date.now();
 export const toIso = (ms: number) => new Date(ms).toISOString();
 
-export function canonical(value: unknown): string {
+function canonical(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   const obj = value as Record<string, unknown>;

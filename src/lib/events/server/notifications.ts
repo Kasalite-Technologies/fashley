@@ -65,11 +65,6 @@ export function outboxStatement(db: Db, intent: OutboxIntent) {
     );
 }
 
-/** Non-transactional single write, for audit-style notices. */
-export async function queueNotification(db: Db, intent: OutboxIntent) {
-  await outboxStatement(db, intent).run();
-}
-
 /** Enumerate recipients inside the mutation transaction, not before it. */
 export function eventAudienceStatement(
   db: Db,
@@ -97,33 +92,7 @@ export function eventAudienceStatement(
     );
 }
 
-export async function listOutbox(db: Db, eventId: string, limit = 40) {
-  const { results } = await db
-    .prepare(
-      "SELECT * FROM event_notification_outbox WHERE event_id = ? ORDER BY created_at DESC LIMIT ?",
-    )
-    .bind(eventId, Math.min(100, Math.max(1, limit)))
-    .all<{
-      id: string;
-      kind: NotificationKind;
-      recipient_email: string;
-      state: string;
-      attempts: number;
-      last_error: string | null;
-      created_at: number;
-    }>();
-  return results.map((r) => ({
-    id: r.id,
-    kind: r.kind,
-    recipientEmail: r.recipient_email,
-    state: r.state,
-    attempts: r.attempts,
-    lastError: r.last_error,
-    createdAt: new Date(r.created_at).toISOString(),
-  }));
-}
-
-export function renderNotification(
+function renderNotification(
   kind: NotificationKind,
   payload: Record<string, unknown>,
 ): { subject: string; text: string } {

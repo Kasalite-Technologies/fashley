@@ -3,13 +3,7 @@ import { err, newId } from "@/lib/tailor/server/errors";
 import { nowMs, randomToken, sha256Hex, toIso } from "@/lib/tailor/server/util";
 import { audit } from "./authorization";
 import { outboxStatement } from "./notifications";
-import {
-  availabilityOf,
-  mapDatabaseError,
-  type EventRow,
-  type OrganizerRow,
-  type RevisionRow,
-} from "./store";
+import { availabilityOf, mapDatabaseError, type EventRow, type RevisionRow } from "./store";
 import type {
   AttendeeRow,
   EventFormat,

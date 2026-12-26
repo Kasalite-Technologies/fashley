@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 
-export const SHOPIFY_API_VERSION = "2026-10";
-export const SHOPIFY_STORE_PERMANENT_DOMAIN = "fashioapp-cfrld-5wqwu30g.myshopify.com";
+const SHOPIFY_API_VERSION = "2026-10";
+const SHOPIFY_STORE_PERMANENT_DOMAIN = "fashioapp-cfrld-5wqwu30g.myshopify.com";
 const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
 const SHOPIFY_STOREFRONT_TOKEN = "b714a3cfbc5b75054ec44b0e7ca05569";
 
@@ -30,7 +30,7 @@ export interface ShopifyProduct {
   };
 }
 
-export async function storefrontApiRequest(query: string, variables: Record<string, unknown> = {}) {
+async function storefrontApiRequest(query: string, variables: Record<string, unknown> = {}) {
   const response = await fetch(SHOPIFY_STOREFRONT_URL, {
     method: "POST",
     headers: {
@@ -55,7 +55,7 @@ export async function storefrontApiRequest(query: string, variables: Record<stri
   return data;
 }
 
-export const PRODUCTS_QUERY = `
+const PRODUCTS_QUERY = `
   query GetProducts($first: Int!) {
     products(first: $first) {
       edges {
@@ -86,7 +86,7 @@ export const PRODUCTS_QUERY = `
   }
 `;
 
-export const PRODUCT_BY_HANDLE_QUERY = `
+const PRODUCT_BY_HANDLE_QUERY = `
   query GetProduct($handle: String!) {
     product(handle: $handle) {
       id

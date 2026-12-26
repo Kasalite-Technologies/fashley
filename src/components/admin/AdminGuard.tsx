@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AdminFrame } from "@/components/admin/AdminFrame";
 import { SignedOutPanel, useEventsAuth } from "@/components/events/EventsAuth";
 import { eventsApi } from "@/lib/events/client/api";
 import { Button } from "@/components/ui/button";
@@ -90,5 +89,3 @@ export function AdminGuard({
 
   return <>{children(session.data.role)}</>;
 }
-
-export { AdminFrame };

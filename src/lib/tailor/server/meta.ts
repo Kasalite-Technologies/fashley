@@ -122,60 +122,72 @@ export function base64ToBytes(b64: string): Uint8Array {
   return bytes;
 }
 
+/** POST JSON to an AI provider; every failure becomes a redacted provider diagnostic. */
+export async function postProviderJson(
+  resolveApiKey: () => Promise<string | null>,
+  fetchFn: typeof fetch,
+  url: string,
+  payload: Record<string, unknown>,
+  extraHeaders: Record<string, string> = {},
+): Promise<{ body: unknown; status: number; key: string; text: string }> {
+  let key: string | null;
+  try {
+    key = await resolveApiKey();
+  } catch (e) {
+    throw unavailableWith(
+      makeProviderDiagnostic({
+        providerStatus: null,
+        failureKind: "provider_error",
+        providerErrorMessage: e instanceof Error ? e.message : null,
+      }),
+    );
+  }
+  if (!key)
+    throw unavailableWith(
+      makeProviderDiagnostic({ providerStatus: null, failureKind: "missing_api_key" }),
+    );
+  let res: Response;
+  try {
+    res = await fetchFn(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        ...extraHeaders,
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (e) {
+    throw unavailableWith(
+      makeProviderDiagnostic({
+        providerStatus: null,
+        failureKind: "network_error",
+        providerErrorMessage: e instanceof Error ? e.message : null,
+        secrets: [key],
+      }),
+    );
+  }
+  const text = await res.text().catch(() => "");
+  if (!res.ok) throw unavailableWith(diagnosticFromErrorBody(res.status, text, key));
+  try {
+    return { body: JSON.parse(text) as unknown, status: res.status, key, text };
+  } catch {
+    throw unavailableWith(
+      makeProviderDiagnostic({
+        providerStatus: res.status,
+        failureKind: "non_json_response",
+        secrets: [key],
+      }),
+    );
+  }
+}
+
 export function createMetaAdapter(
   resolveApiKey: () => Promise<string | null>,
   fetchFn: typeof fetch = fetch,
 ): MetaAdapter {
-  async function post(
-    payload: Record<string, unknown>,
-  ): Promise<{ body: unknown; status: number }> {
-    let key: string | null;
-    try {
-      key = await resolveApiKey();
-    } catch (e) {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: null,
-          failureKind: "provider_error",
-          providerErrorMessage: e instanceof Error ? e.message : null,
-        }),
-      );
-    }
-    if (!key)
-      throw unavailableWith(
-        makeProviderDiagnostic({ providerStatus: null, failureKind: "missing_api_key" }),
-      );
-    let res: Response;
-    try {
-      res = await fetchFn(`${BASE_URL}/responses`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch (e) {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: null,
-          failureKind: "network_error",
-          providerErrorMessage: e instanceof Error ? e.message : null,
-          secrets: [key],
-        }),
-      );
-    }
-    const text = await res.text().catch(() => "");
-    if (!res.ok) throw unavailableWith(diagnosticFromErrorBody(res.status, text, key));
-    try {
-      return { body: JSON.parse(text) as unknown, status: res.status };
-    } catch {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: res.status,
-          failureKind: "non_json_response",
-          secrets: [key],
-        }),
-      );
-    }
-  }
+  const post = (payload: Record<string, unknown>) =>
+    postProviderJson(resolveApiKey, fetchFn, `${BASE_URL}/responses`, payload);
   const unparseable = (status: number) =>
     unavailableWith(
       makeProviderDiagnostic({ providerStatus: status, failureKind: "unparseable_output" }),

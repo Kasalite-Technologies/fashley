@@ -14,9 +14,9 @@ import {
 import type { PaystackClient, PaystackVerified } from "./paystack";
 
 const DAY = 86_400_000;
-export const PRO_DAYS = { pro_monthly: 30, pro_yearly: 365 } as const;
+const PRO_DAYS = { pro_monthly: 30, pro_yearly: 365 } as const;
 /** Pro allowance is counted over a rolling window of this many days. */
-export const PRO_WINDOW_DAYS = 30;
+const PRO_WINDOW_DAYS = 30;
 
 // ---- Catalogue ----
 

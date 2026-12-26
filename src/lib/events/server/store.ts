@@ -164,19 +164,6 @@ export async function requireOrganizerForUser(db: Db, userId: string): Promise<O
   return row;
 }
 
-export async function ownedEvent(
-  db: Db,
-  organizer: OrganizerRow,
-  eventId: string,
-): Promise<EventRow> {
-  const row = await db
-    .prepare("SELECT * FROM events WHERE id = ? AND organizer_id = ?")
-    .bind(eventId, organizer.id)
-    .first<EventRow>();
-  if (!row) throw err("NOT_FOUND", "Event not found.");
-  return row;
-}
-
 export async function latestRevision(db: Db, eventId: string): Promise<RevisionRow | null> {
   return db
     .prepare("SELECT * FROM event_revisions WHERE event_id = ? ORDER BY revision_no DESC LIMIT 1")

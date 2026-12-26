@@ -767,7 +767,7 @@ function Studio({ kind }: { kind: DesignKind }) {
   );
 }
 
-export function StudioApp({ kind }: { kind: DesignKind }) {
+function StudioApp({ kind }: { kind: DesignKind }) {
   const { isLoaded, isSignedIn } = useAuth();
   if (!isLoaded) {
     return (

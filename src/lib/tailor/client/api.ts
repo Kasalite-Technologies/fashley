@@ -7,7 +7,6 @@ import {
   jobSchema,
   listResponseSchema,
   meResponseSchema,
-  projectDetailSchema,
   projectSummarySchema,
   revisionSchema,
   shareGrantSummarySchema,
@@ -48,7 +47,7 @@ export const deleteResponseSchema = z
     cleanupId: z.string().min(1),
   })
   .strict();
-export const historyItemSchema = z
+const historyItemSchema = z
   .object({
     kind: z.enum(["revision", "brief", "review", "job"]),
     id: z.string().min(1),

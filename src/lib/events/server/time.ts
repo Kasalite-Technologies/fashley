@@ -29,7 +29,7 @@ export function isSupportedTimeZone(timeZone: string): boolean {
   }
 }
 
-export function parseWallClock(value: string): Wall | null {
+function parseWallClock(value: string): Wall | null {
   const m = LOCAL_RE.exec(value.trim());
   if (!m) return null;
   const wall = {
@@ -106,9 +106,7 @@ export function wallClockToUtcMs(value: string, timeZone: string): number {
     if (formatWall(utc, timeZone) === wallKey(wall)) candidates.add(utc);
   }
   if (candidates.size === 0) {
-    // The clock skipped this minute. Retry from the exact instant as well:
-    // some zones resolve deterministically even when the probe misses.
-    const utc = guess - zoneOffsetMs(guess, timeZone);
+    // The clock skipped this minute (a DST gap).
     throw err(
       "INVALID_INPUT",
       `That local time does not exist in ${timeZone} because the clock changes then. Choose another time.`,

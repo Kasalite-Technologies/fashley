@@ -257,7 +257,7 @@ export const reviewActionSchema = z
   .strict();
 export type ReviewAction = z.infer<typeof reviewActionSchema>;
 
-export const briefSummarySchema = z
+const briefSummarySchema = z
   .object({
     id: idSchema,
     briefNumber: z.number().int().positive(),

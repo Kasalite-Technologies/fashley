@@ -21,7 +21,7 @@ import {
  * answer falls back to the variation grid, and a short answer is topped up
  * from it. */
 
-export const PLANNER_MODEL = "google/gemini-3.5-flash-lite";
+const PLANNER_MODEL = "google/gemini-3.5-flash-lite";
 const CHAT_COMPLETIONS_URL = "https://openrouter.ai/api/v1/chat/completions";
 const PLANNER_TIMEOUT_MS = 15_000;
 

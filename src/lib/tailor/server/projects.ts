@@ -44,7 +44,7 @@ export async function getOwnedProject(
   if (!p || p.status === "deleted" || p.status === "deleting") throw notFound();
   return p;
 }
-export async function getDraft(db: Db, projectId: string): Promise<DraftRow> {
+async function getDraft(db: Db, projectId: string): Promise<DraftRow> {
   const d = await db
     .prepare("SELECT * FROM project_drafts WHERE project_id = ?")
     .bind(projectId)
@@ -164,7 +164,7 @@ export async function getProjectDetail(db: Db, userId: string, projectId: string
   };
 }
 /** Newest ai_jobs row for the project (created_at desc, id desc), owner-scoped. Null when none. */
-export async function getLatestJob(db: Db, userId: string, projectId: string) {
+async function getLatestJob(db: Db, userId: string, projectId: string) {
   const row = await db
     .prepare(
       "SELECT * FROM ai_jobs WHERE project_id = ? AND owner_user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",

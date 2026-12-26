@@ -7,10 +7,10 @@ import {
 } from "./common";
 
 export const fitSchema = z.enum(["regular", "relaxed", "fitted"]);
-export const yesNoUnknownSchema = z.enum(["yes", "no", "unknown"]);
-export const shrinkageSchema = z.enum(["preshrunk", "not_preshrunk", "unknown"]);
+const yesNoUnknownSchema = z.enum(["yes", "no", "unknown"]);
+const shrinkageSchema = z.enum(["preshrunk", "not_preshrunk", "unknown"]);
 
-export const fabricSelectionSchema = z
+const fabricSelectionSchema = z
   .object({
     method: z.enum(["sam", "manual_crop"]),
     sourceAssetId: idSchema,
@@ -21,7 +21,7 @@ export const fabricSelectionSchema = z
   })
   .strict();
 
-export const confirmedObservationSchema = z
+const confirmedObservationSchema = z
   .object({
     key: z.string().min(1).max(100),
     value: z.string().min(1).max(500),

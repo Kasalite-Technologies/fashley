@@ -195,7 +195,7 @@ export interface ImagesBindingLike {
   };
 }
 
-export function isImagesLike(value: unknown): value is ImagesBindingLike {
+function isImagesLike(value: unknown): value is ImagesBindingLike {
   return (
     typeof value === "object" &&
     value !== null &&

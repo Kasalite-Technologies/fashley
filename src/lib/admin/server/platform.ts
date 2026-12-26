@@ -169,7 +169,7 @@ export interface GenerationRecord {
   durationMs: number;
 }
 
-export function generationStatement(db: Db, r: GenerationRecord): DbPrepared {
+function generationStatement(db: Db, r: GenerationRecord): DbPrepared {
   return db
     .prepare(
       "INSERT OR IGNORE INTO generation_log (id, user_id, surface, tier, model, designs_requested, designs_succeeded, est_cost_micros, duration_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

@@ -4,7 +4,6 @@ import { nowMs, toIso } from "@/lib/tailor/server/util";
 import { audit, type StaffActor } from "./authorization";
 import { eventAudienceStatement, outboxStatement } from "./notifications";
 import {
-  availabilityOf,
   buildSearchText,
   mapDatabaseError,
   coverUrlFor,
@@ -18,7 +17,6 @@ import type {
   AdminListQuery,
   AdminSortField,
   AdminView,
-  EventCard,
   Paginated,
   ReportReason,
 } from "@/lib/events/contracts";

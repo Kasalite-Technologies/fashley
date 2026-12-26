@@ -3,11 +3,11 @@ export type MeasurementEnteredUnit = "mm" | "cm" | "in";
 
 const MM_PER_UNIT: Record<MeasurementEnteredUnit, number> = { mm: 1, cm: 10, in: 25.4 };
 
-export function roundToOneDecimal(value: number): number {
+function roundToOneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-export function formatMeasurementNumber(value: number): string {
+function formatMeasurementNumber(value: number): string {
   const rounded = roundToOneDecimal(value);
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }

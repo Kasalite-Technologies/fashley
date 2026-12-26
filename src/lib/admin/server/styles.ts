@@ -17,7 +17,7 @@ import { DESIGN_OPTIONS, type DesignKind } from "@/lib/design-options";
  * Only upload images you own or have rights to use. */
 
 /** Library images are resized in the browser; this is a backstop. */
-export const MAX_REFERENCE_BYTES = 3_000_000;
+const MAX_REFERENCE_BYTES = 3_000_000;
 const MAX_THUMB_CHARS = 120_000;
 
 const dataUrl = (max: number) =>

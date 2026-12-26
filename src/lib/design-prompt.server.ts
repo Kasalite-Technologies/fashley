@@ -26,8 +26,6 @@ import type { DesignKind } from "./design-options";
  *
  * Prompts stay server-side; the client only sends preference labels. */
 
-export const PROMPT_VERSION = "studio-v4";
-
 export interface DesignPreferences {
   kind: DesignKind;
   category: string;

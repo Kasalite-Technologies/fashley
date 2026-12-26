@@ -18,7 +18,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import logoUrl from "@/assets/logo.png";
 import "@/styles/workspace.css";
 
-export const STUDIO_BRAND_LABEL = "Fashley Studio";
+const STUDIO_BRAND_LABEL = "Fashley Studio";
 
 const NAV = [
   { to: "/studio" as const, label: "Outfit studio", icon: Shirt },

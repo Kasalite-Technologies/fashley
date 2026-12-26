@@ -5,7 +5,7 @@ import {
   makeProviderDiagnostic,
   type ProviderDiagnostic,
 } from "./errors";
-import { diagnosticFromErrorBody, type MetaGenerateResult } from "./meta";
+import { diagnosticFromErrorBody, postProviderJson, type MetaGenerateResult } from "./meta";
 
 /**
  * Concept image generation through OpenRouter. Free accounts get Muse Image 2;
@@ -113,65 +113,14 @@ export function createOpenRouterImageGenerator(
   resolveApiKey: () => Promise<string | null>,
   fetchFn: typeof fetch = fetch,
 ): Pick<MetaAdapter, "generateConcept"> {
-  async function post(
-    url: string,
-    payload: Record<string, unknown>,
-  ): Promise<{ body: unknown; status: number; key: string }> {
-    let key: string | null;
-    try {
-      key = await resolveApiKey();
-    } catch (e) {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: null,
-          failureKind: "provider_error",
-          providerErrorMessage: e instanceof Error ? e.message : null,
-        }),
-      );
-    }
-    if (!key)
-      throw unavailableWith(
-        makeProviderDiagnostic({ providerStatus: null, failureKind: "missing_api_key" }),
-      );
-    let res: Response;
-    try {
-      res = await fetchFn(url, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "X-Title": "Fashley",
-        },
-        body: JSON.stringify(payload),
-      });
-    } catch (e) {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: null,
-          failureKind: "network_error",
-          providerErrorMessage: e instanceof Error ? e.message : null,
-          secrets: [key],
-        }),
-      );
-    }
-    const text = await res.text().catch(() => "");
-    if (!res.ok) throw unavailableWith(diagnosticFromErrorBody(res.status, text, key));
-    let body: unknown;
-    try {
-      body = JSON.parse(text) as unknown;
-    } catch {
-      throw unavailableWith(
-        makeProviderDiagnostic({
-          providerStatus: res.status,
-          failureKind: "non_json_response",
-          secrets: [key],
-        }),
-      );
-    }
+  async function post(url: string, payload: Record<string, unknown>) {
+    const r = await postProviderJson(resolveApiKey, fetchFn, url, payload, {
+      "X-Title": "Fashley",
+    });
     // OpenRouter can answer 200 with an upstream error in the body.
-    if (isRecord(body) && isRecord(body["error"]))
-      throw unavailableWith(diagnosticFromErrorBody(res.status, text, key));
-    return { body, status: res.status, key };
+    if (isRecord(r.body) && isRecord(r.body["error"]))
+      throw unavailableWith(diagnosticFromErrorBody(r.status, r.text, r.key));
+    return r;
   }
 
   return {
